@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia 시안 — 코드 진행 화면의 다음 코드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Sora:wght@600&display=swap" rel="stylesheet">
+<!-- 실제 앱의 스타일을 그대로 쓴다 (Tailwind 전용 줄은 브라우저가 건너뛴다) -->
+<link rel="stylesheet" href="../src/index.css">
+<style>
+:root {
+  --color-stage: #0b0d0e; --color-ink: #e4e8e3; --color-dim: #8d969c; --color-line: #3a4047;
+  --color-mint: #4ff5ad; --color-amber: #ffb454; --color-wrong: #ff6b6b;
+  --font-sans: 'IBM Plex Sans KR', sans-serif; --font-disp: 'Chakra Petch', 'IBM Plex Sans KR', sans-serif;
+}
+html { background: var(--color-stage); }
+body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
+.pick-draft button { font: inherit; background: none; border: 0; cursor: pointer; }
+/* 앱에서는 Tailwind 가 단추 기본 모양을 지운다. 시안에서는 같은 일을 가장 낮은 층에서 한다 */
+@layer base { button, input, select { font: inherit; color: inherit; background: none; border: 0; } button { cursor: pointer; } }
+
+/* 시안 고르기 (시안 화면에만 있는 것) */
+.pick-draft { position: fixed; z-index: 50; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(13,15,16,.92); border: 1px solid #3a4047; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.pick-draft button { padding: 8px 14px; border-radius: 7px; color: #8d969c; font-weight: 600; }
+.pick-draft button[aria-pressed="true"] { background: var(--color-mint); color: #03170e; }
+
+/* 공통: 디스플레이를 위아래로 나눠 쓴다 */
+.nx { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 6px; border: 1px solid #1c4133; background: radial-gradient(130% 150% at 30% 0%, #133024, #0b1813 70%); box-shadow: inset 0 0 50px rgba(0,0,0,.7); }
+.nx::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.nx .lcd-name { animation: none; }
+.nx-label { font-size: 12px; color: #6fa28d; display: flex; align-items: center; gap: 8px; }
+.nx-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.nc { min-width: 54px; padding: 7px 10px 6px; border-radius: 5px; border: 1px solid #2a7d5f; background: rgba(79,245,173,.07); display: flex; flex-direction: column; align-items: center; gap: 2px; animation: chipIn .35s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * 60ms); }
+.nc b { font: 700 22px/1 var(--font-disp); color: var(--color-ink); }
+.nc i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--color-mint); }
+.nc small { font: 600 10.5px/1 var(--font-disp); color: #6fa28d; }
+.nc.root b { color: var(--color-amber); }
+.nc.same { border-color: var(--color-mint); box-shadow: 0 0 14px rgba(79,245,173,.35); }
+@keyframes chipIn { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+
+/* A. 지금 | 다음 나란히 */
+.nx-a { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.nx-a .now { padding: 14px 22px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.nx-a .next { padding: 14px 20px; border-left: 1px solid rgba(79,245,173,.18); background: linear-gradient(90deg, rgba(0,0,0,.18), transparent); display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
+.nx-a .next .lcd-name { font-size: clamp(44px, 4.2vw, 64px); color: #9fdcc3; text-shadow: 0 0 18px rgba(79,245,173,.35); }
+.nx-a .after { font-size: 12px; color: #6fa28d; }
+.nx-a .after b { font: 600 16px/1 var(--font-disp); color: #9fdcc3; margin-left: 6px; }
+
+/* B. 아래에 다음 코드 줄 */
+.nx-b { display: flex; flex-direction: column; }
+.nx-b .now { display: flex; align-items: center; gap: 22px; padding: 12px 22px 10px; min-width: 0; }
+.nx-b .now .lcd-name { font-size: clamp(60px, 6vw, 92px); }
+.nx-b .now .facts { min-width: 0; }
+.nx-b .now .lcd-row { margin-top: 0; }
+.nx-b .queue { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; padding: 10px 14px 12px; border-top: 1px solid rgba(79,245,173,.16); background: rgba(0,0,0,.16); min-height: 0; }
+.nx-b .card { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(79,245,173,.18); background: rgba(79,245,173,.04); min-width: 0; }
+.nx-b .card .nm { display: flex; flex-direction: column; gap: 2px; min-width: 62px; }
+.nx-b .card .nm span { font-size: 11.5px; color: #6fa28d; }
+.nx-b .card .nm b { font: 700 32px/1 var(--font-disp); color: #9fdcc3; white-space: nowrap; }
+.nx-b .card.later { opacity: .62; }
+.nx-b .card.later .nm b { font-size: 24px; }
+.nx-b .inline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--color-mint); }
+.nx-b .inline b { font: 700 16px/1 var(--font-disp); color: var(--color-ink); }
+.nx-b .queue .nc { padding: 5px 9px 4px; min-width: 48px; }
+.nx-b .queue .nc b { font-size: 19px; }
+
+/* C. 이어지는 음 (손 옮기기) */
+.nx-c { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+.nx-c .now { padding: 14px 20px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid rgba(79,245,173,.16); }
+.nx-c .now .lcd-name { font-size: clamp(60px, 5.6vw, 86px); }
+.nx-c .move { position: relative; padding: 12px 18px 10px; display: flex; flex-direction: column; min-width: 0; }
+.nx-c .move .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nx-c .move .head b { font: 700 24px/1 var(--font-disp); color: #9fdcc3; margin: 0 2px; }
+.nx-c .lanes { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
+.nx-c .lane { position: absolute; left: 0; right: 0; height: 64px; }
+.nx-c .lane.top { top: 0; }
+.nx-c .lane.bottom { bottom: 0; }
+.nx-c .lane .nc { position: absolute; transform: translateX(-50%); min-width: 56px; padding: 5px 8px; white-space: nowrap; }
+.nx-c .lane.bottom .nc { bottom: 0; }
+.nx-c .lane .nc small { font: 500 10.5px/1.2 var(--font-sans); color: var(--color-amber); }
+.nx-c .lane .nc.same small { color: var(--color-mint); }
+.nx-c .lane .nc b { font-size: 18px; }
+.nx-c .lane .nc i { font-size: 12.5px; }
+.nx-c .lane.top .nc { opacity: .55; border-color: #3a4a44; background: rgba(255,255,255,.03); }
+.nx-c svg { position: absolute; left: 0; top: 46px; width: 100%; height: calc(100% - 110px); overflow: visible; }
+.nx-c svg path { fill: none; stroke-width: 2; }
+.nx-c svg path.same { stroke: var(--color-mint); }
+.nx-c svg path.move { stroke: var(--color-amber); stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
+.nx-c svg text { font: 600 11px var(--font-sans); fill: var(--color-amber); text-anchor: middle; paint-order: stroke; stroke: #0b1813; stroke-width: 4px; }
+.nx-c svg text.same { fill: var(--color-mint); }
+@keyframes dash { to { stroke-dashoffset: -18; } }
+.nx-c .legend { display: flex; gap: 12px; font-size: 11px; color: #6fa28d; white-space: nowrap; }
+.nx-c .legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--color-mint); vertical-align: middle; margin-right: 5px; }
+.nx-c .legend i.mv { border-top: 2px dashed var(--color-amber); }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="lights" aria-hidden="true"><div class="cone l"></div><div class="cone r"></div></div>
+  <header class="top">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="7" width="7" height="50" rx="3.5" fill="#f1eee6"/><rect x="49" y="7" width="7" height="50" rx="3.5" fill="#f1eee6"/><path d="M15 32 Q32 12 49 32" fill="none" stroke="#4ff5ad" stroke-width="2.8" stroke-linecap="round"/><path d="M15 32 Q32 52 49 32" fill="none" stroke="#4ff5ad" stroke-width="2" opacity=".45"/></svg>
+      Harmonia
+    </a>
+    <nav><a href="#">코드 학습</a><a href="#" aria-current="page">코드 진행</a><a href="#">노래</a><a href="#">연습</a></nav>
+    <form class="quick"><input placeholder="코드 바로 열기: F#m7, C/E" aria-label="코드 바로 열기"></form>
+    <div><button class="gear" type="button">설정</button></div>
+  </header>
+
+  <main class="main">
+    <section class="panel">
+      <h2>코드 진행 목록 <button class="btn sm side" type="button">새 진행</button></h2>
+      <div class="sets"><div class="set" aria-current="true"><button type="button" class="pick">코드 진행 1</button><small>코드 8개</small></div></div>
+      <div class="preset"><select class="select"><option>캐논 진행 (I – V – vi – iii – IV – I – IV – V)</option></select><select class="select"><option>C 조</option></select><button class="btn sm" type="button">담기</button></div>
+      <form class="entry" style="margin-top:6px"><input placeholder="C G Am F"><button class="btn" type="button" disabled>담기</button></form>
+      <p class="hint">여러 코드는 띄어 써서 한 번에 담을 수 있습니다.</p>
+    </section>
+
+    <section class="panel">
+      <div id="display"></div>
+      <div class="ctl">
+        <button class="btn" type="button" data-step="-1">이전 코드</button>
+        <button class="btn" type="button" data-step="1">다음 코드</button>
+        <button class="btn go push" type="button">소리 듣기</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>구성음</h2>
+      <div class="notes" id="notes"></div>
+    </section>
+  </main>
+
+  <div class="dock">
+    <section class="tray">
+      <h2>코드 진행 1</h2>
+      <ul class="chips" id="tray"></ul>
+      <button class="btn sm" type="button" data-step="-1">이전</button>
+      <span class="cnt" id="cnt"></span>
+      <button class="btn sm" type="button" data-step="1">다음</button>
+    </section>
+  </div>
+
+  <div class="stage">
+    <div class="rig">
+      <div class="beams" id="beams" aria-hidden="true"></div>
+      <div class="piano" id="piano" style="--whites:21"></div>
+      <div class="floor" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<div class="pick-draft" role="group" aria-label="시안 고르기">
+  <button type="button" data-v="a">A. 지금 | 다음 나란히</button>
+  <button type="button" data-v="b">B. 아래에 다음 코드 줄</button>
+  <button type="button" data-v="c">C. 이어지는 음</button>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// 시안 화면: 캐논 진행 C 조, 다섯째 코드(F)를 보고 있는 상태. 이전·다음으로 넘겨 볼 수 있다.
+const H = window.Harmonia;
+const PROG = [['C', 'M'], ['G', 'M'], ['A', 'm'], ['E', 'm'], ['F', 'M'], ['C', 'M'], ['F', 'M'], ['G', 'M']];
+let index = 4;
+let variant = (location.hash.match(/v=([abc])/) || [])[1] || 'a';
+const chordAt = (i) => H.chord(PROG[(i + PROG.length) % PROG.length][0], PROG[(i + PROG.length) % PROG.length][1], 0);
+const nameHtml = (c) => '<div class="lcd-name" aria-label="' + c.name + '"><span>' + c.root[0] + '</span>' +
+  (c.root[1] ? '<span class="nm-a acc">' + (c.root[1] === '#' ? '♯' : '♭') + '</span>' : '') +
+  (c.type.sym ? '<span class="nm-s">' + H.acc(c.type.sym) + '</span>' : '') + '</div>';
+const formula = (c) => '<div class="fx-row">' + c.notes.map((n, i) => (n.gapKo ? '<span class="fx-gap">' + n.gapKo + '</span>' : '') + '<span class="fx">' + H.acc(n.deg) + '</span>').join('') + '</div>';
+const chips = (c, opts = {}) => '<div class="chips">' + c.notes.map((n, i) =>
+  '<span class="nc' + (n.isRoot ? ' root' : '') + (opts.same && opts.same.has(n.pc) ? ' same' : '') + '" style="--i:' + i + '"><b>' + H.acc(n.en) + '</b><i>' + H.acc(n.ko) + '</i>' + (opts.deg === false ? '' : '<small>' + H.acc(n.deg) + '</small>') + '</span>').join('') + '</div>';
+
+/* 손 옮기기: 지금 코드의 음들을 다음 코드의 음들에 하나씩 짝지어, 손가락이 움직이는 거리의 합이 가장 작은 짝을 고른다.
+   음 수가 다르면 남는 음은 새로 누르거나(다음 코드가 많을 때) 뗀다(지금 코드가 많을 때). */
+function moves(cur, next) {
+  const from = cur.sounding, to = next.notes;
+  const nearest = (midi, pc) => { const up = midi + (((pc - midi) % 12) + 12) % 12; return up - midi <= 6 ? up : up - 12; };
+  let best = null;
+  const k = Math.min(from.length, to.length);
+  const permute = (used, picked) => {
+    if (picked.length === k) {
+      const pairs = picked.map((t, i) => { const midi = nearest(from[i].midi, to[t].pc); return { from: from[i], to: to[t], step: midi - from[i].midi, target: midi }; });
+      const cost = pairs.reduce((sum, p) => sum + Math.abs(p.step), 0);
+      if (!best || cost < best.cost) best = { cost, pairs };
+      return;
+    }
+    for (let t = 0; t < to.length; t++) if (!used.has(t)) { used.add(t); permute(used, [...picked, t]); used.delete(t); }
+  };
+  permute(new Set(), []);
+  return best.pairs.map((p) => ({ ...p, same: p.step === 0 }));
+}
+const stepText = (s) => s === 0 ? '그대로' : (Math.abs(s) === 1 ? '반음 ' : Math.abs(s) === 2 ? '온음 ' : '반음 ' + Math.abs(s) + '개 ') + (s > 0 ? '위' : '아래');
+
+function render() {
+  const cur = chordAt(index), next = chordAt(index + 1), later = chordAt(index + 2);
+  const d = document.getElementById('display');
+  if (variant === 'a') {
+    d.className = 'nx nx-a';
+    d.innerHTML = '<div class="now">' + nameHtml(cur) + '<div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) +
+      '<div class="lcd-desc">' + cur.type.desc + '</div></div>' +
+      '<div class="next"><span class="nx-label">다음 코드</span>' + nameHtml(next) + chips(next) +
+      '<div class="after">그다음<b>' + H.acc(later.name) + '</b></div></div>';
+  } else if (variant === 'b') {
+    d.className = 'nx nx-b';
+    d.innerHTML = '<div class="now">' + nameHtml(cur) + '<div class="facts"><div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) +
+      '<div class="lcd-desc">' + cur.type.desc + '</div></div></div>' +
+      '<div class="queue"><div class="card"><div class="nm"><span>다음</span><b>' + H.acc(next.name) + '</b></div>' + chips(next) + '</div>' +
+      '<div class="card later"><div class="nm"><span>그다음</span><b>' + H.acc(later.name) + '</b></div><div class="inline">' + later.notes.map((n) => '<span><b>' + H.acc(n.en) + '</b> ' + H.acc(n.ko) + '</span>').join('') + '</div></div></div>';
+  } else {
+    d.className = 'nx nx-c';
+    const m = moves(cur, next);
+    // 낮은 음부터 왼쪽→오른쪽. 위 줄은 지금 코드, 아래 줄은 다음 코드에서 손이 갈 자리
+    const xs = (k, n) => ((k + 0.5) / n) * 100;
+    const bottom = [...m].sort((a, b) => a.target - b.target);
+    const bx = (x) => xs(bottom.indexOf(x), bottom.length);
+    d.innerHTML = '<div class="now">' + nameHtml(cur) + '<div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) + '</div>' +
+      '<div class="move"><div class="head"><span class="nx-label">다음 코드 <b>' + H.acc(next.name) + '</b> 로 손 옮기기</span><div class="legend"><span><i></i>같은 음은 그대로</span><span><i class="mv"></i>가까운 음으로</span></div></div>' +
+      '<div class="lanes">' +
+        '<div class="lane top">' + m.map((x, k) => '<span class="nc' + (x.from.isRoot ? ' root' : '') + '" style="left:' + xs(k, m.length) + '%;--i:' + k + '"><b>' + H.acc(x.from.en) + '</b><i>' + H.acc(x.from.ko) + '</i></span>').join('') + '</div>' +
+        '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + m.map((x, k) => {
+          const x1 = xs(k, m.length), x2 = bx(x);
+          return '<path vector-effect="non-scaling-stroke" class="' + (x.same ? 'same' : 'move') + '" d="M' + x1 + ' 0 C' + x1 + ' 50 ' + x2 + ' 50 ' + x2 + ' 100"/>';
+        }).join('') + '</svg>' +
+        '<div class="lane bottom">' + bottom.map((x, k) => '<span class="nc' + (x.to.isRoot ? ' root' : '') + (x.same ? ' same' : '') + '" style="left:' + xs(k, bottom.length) + '%;--i:' + (k + 3) + '"><b>' + H.acc(x.to.en) + '</b><i>' + H.acc(x.to.ko) + '</i><small>' + stepText(x.step) + '</small></span>').join('') + '</div>' +
+      '</div></div>';
+  }
+
+  // 오른쪽 구성음 패널, 코드 진행 줄, 건반 (지금 코드)
+  document.getElementById('notes').innerHTML = cur.notes.map((n, i) =>
+    '<div class="note' + (n.isRoot ? ' root' : '') + '" style="--n:' + i + '"><span class="note-deg">' + H.acc(n.deg) + '</span><span class="note-en">' + H.acc(n.en) +
+    '</span><span class="note-ko">' + H.acc(n.ko) + '</span><span class="note-iv">' + n.ivKo + '</span></div>').join('');
+  document.getElementById('tray').innerHTML = PROG.map((p, i) => '<li><button type="button" class="chip" data-i="' + i + '" aria-current="' + (i === index) + '"><span class="chip-n">' + (i + 1) + '</span>' + H.acc(chordAt(i).name) + '</button></li>').join('');
+  document.getElementById('cnt').textContent = (index + 1) + ' / ' + PROG.length;
+  const on = new Map(cur.sounding.map((n, i) => [n.midi, { n, i }]));
+  document.querySelectorAll('#piano .key').forEach((k) => {
+    const hit = on.get(+k.dataset.midi);
+    k.className = 'key ' + (k.dataset.black ? 'black' : 'white') + (hit ? ' on' + (hit.n.isRoot ? ' root' : ' tone') : '');
+    k.querySelector('b').innerHTML = hit ? H.acc(hit.n.en) : k.dataset.en;
+    k.querySelector('i').innerHTML = hit ? H.acc(hit.n.ko) : k.dataset.ko;
+  });
+  document.getElementById('beams').innerHTML = cur.sounding.map((n, i) => {
+    const k = document.querySelector('#piano .key[data-midi="' + n.midi + '"]');
+    return '<div class="beam' + (n.isRoot ? ' root' : '') + '" style="left:' + k.dataset.left + '%;width:' + k.dataset.width + '%;--n:' + i + ';--span:' + (cur.sounding.length - 1) + '"><div class="ray"></div><div class="tag"><b>' + H.acc(n.en) + '</b><i>' + H.acc(n.ko) + '</i></div></div>';
+  }).join('');
+  document.querySelectorAll('.pick-draft button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === variant));
+}
+
+// 건반 (C3 ~ B5)
+(function buildPiano() {
+  const piano = document.getElementById('piano'), LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], KO = ['도', '레', '미', '파', '솔', '라', '시'], PC = [0, 2, 4, 5, 7, 9, 11];
+  let w = 0, html = '';
+  for (let m = 48; m < 84; m++) {
+    const black = [1, 3, 6, 8, 10].includes(m % 12);
+    const l = PC.indexOf(m % 12);
+    const left = black ? ((w - 0.29) / 21) * 100 : (w / 21) * 100, width = black ? (0.58 / 21) * 100 : 100 / 21;
+    html += '<button type="button" tabindex="-1" class="key ' + (black ? 'black' : 'white') + '" style="--i:' + (black ? w - 1 : w) + '" data-midi="' + m + '"' + (black ? ' data-black="1"' : '') +
+      ' data-left="' + left + '" data-width="' + width + '" data-en="' + (black ? '' : LET[l] + (l === 0 ? Math.floor(m / 12) - 1 : '')) + '" data-ko="' + (black ? '' : KO[l]) + '"><span class="key-lbl"><b></b><i></i></span></button>';
+    if (!black) w++;
+  }
+  piano.innerHTML = html;
+})();
+
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('[data-step]'); if (s) { index = (index + +s.dataset.step + PROG.length) % PROG.length; render(); }
+  const c = e.target.closest('#tray .chip'); if (c) { index = +c.dataset.i; render(); }
+  const v = e.target.closest('.pick-draft button'); if (v) { variant = v.dataset.v; history.replaceState(null, '', '#v=' + variant); render(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') { index = (index + 1) % PROG.length; render(); }
+  if (e.key === 'ArrowLeft') { index = (index - 1 + PROG.length) % PROG.length; render(); }
+});
+render();
+</script>
+</body>
+</html>
