@@ -24,7 +24,9 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
 .pick-draft button[aria-pressed="true"] { background: var(--color-mint); color: #03170e; }
 
 /* 왼쪽 설정 패널 */
-.setup { gap: 9px; }
+.setup { gap: 9px; overflow: hidden; }
+.setup .src .select { flex: 0 0 104px; }
+.setup .src .input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; background: #131517; border: 1px solid #0d0e0f; border-bottom-color: var(--color-line); border-radius: 5px; font: 600 13px/1 var(--font-disp); }
 .setup h2 .seg { margin: -6px 0; padding: 2px; }
 .setup h2 .seg button { padding: 4px 10px; font: 500 12px/1 var(--font-sans); letter-spacing: 0; }
 .setup label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--color-dim); }
@@ -34,8 +36,8 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
 .setup .row .select { flex: 1; }
 .setup .guess { font-size: 12px; color: var(--color-mint); padding: 0 4px; white-space: nowrap; }
 .legend { position: absolute; z-index: 3; top: 14px; left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--color-dim); padding: 8px 12px; border-radius: 8px; background: rgba(13,15,16,.75); border: 1px solid #2a3034; white-space: nowrap; pointer-events: auto; }
-.fb-wrap { margin-top: auto; }
-.fb-wrap .fb { min-height: 96px; }
+.fb-wrap { flex: 1; min-height: 0; display: flex; }
+.fb-wrap .fb { flex: 1; min-height: 0; overflow: hidden; }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .sw.chord { background: var(--color-mint); box-shadow: 0 0 6px var(--color-mint); }
@@ -100,6 +102,7 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
 .rung b { font: 700 20px/1 var(--font-disp); white-space: nowrap; }
 .rung i { font-style: normal; font-size: 13px; font-weight: 600; color: #9fb5ad; white-space: nowrap; }
 .rung small { font: 600 10.5px/1 var(--font-disp); color: #6b7a75; }
+.rung .role em { font: 600 10px/1 var(--font-disp); font-style: normal; opacity: .75; margin-left: 2px; }
 .rung .role { font: 600 10.5px/1.2 var(--font-sans); padding: 2px 6px; border-radius: 99px; margin-top: 3px; white-space: nowrap; }
 .rung.chord { border-color: var(--color-mint); background: rgba(79,245,173,.14); box-shadow: 0 0 14px rgba(79,245,173,.25); }
 .rung.chord i { color: var(--color-mint); }
@@ -127,15 +130,45 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
 
 /* B. 스케일 사다리 */
 .im-b { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.im-b .hdr .sc { margin-left: auto; }
 .im-b .hdr { grid-column: 1; padding: 12px 16px 4px; display: flex; align-items: center; gap: 12px; }
 .im-b .hdr .lcd-name { font-size: 54px; }
 .im-b .flow { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--font-disp); color: var(--next); }
 .im-b .flow .arr { color: #3d5f54; font-size: 18px; }
 .im-b .flow .later { font-size: 17px; opacity: .7; }
-.im-b .mid { grid-column: 1; padding: 8px 16px 10px; display: flex; flex-direction: column; gap: 12px; }
-.im-b .rung { padding: 9px 2px 8px; }
-.im-b .rung b { font-size: 24px; }
-.im-b .guide { display: flex; gap: 18px; flex-wrap: wrap; }
+.im-b .mid { grid-column: 1; padding: 6px 16px 10px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.im-b .rung { padding: 7px 2px 6px; }
+.im-b .rung b { font-size: 22px; }
+.im-b .hdr .lcd-name { font-size: 46px; }
+.im-b .go { display: flex; align-items: stretch; gap: 6px; }
+.im-b .go-t { flex: none; width: 86px; font-size: 12px; color: #a7cfe9; line-height: 1.35; display: flex; flex-direction: column; justify-content: center; }
+.im-b .go-t b { font: 700 18px/1 var(--font-disp); color: var(--next); }
+.mvc { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto; align-items: center; justify-items: center; padding: 6px 6px 5px; border-radius: 6px; border: 1px solid rgba(124,200,255,.35); background: rgba(124,200,255,.07); }
+.mvc .n { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.mvc .n b { font: 700 18px/1 var(--font-disp); }
+.mvc .n i { font-style: normal; font-size: 11.5px; color: #9fb5ad; }
+.mvc .n.to b { color: var(--next); }
+.mvc .n.to i { color: #8fc3e6; }
+.mvc .ar { font: 700 16px/1 var(--font-sans); color: #6f9cbf; padding: 0 4px; }
+.mvc .how { grid-column: 1 / -1; font-size: 11px; color: #a7cfe9; margin-top: 3px; white-space: nowrap; }
+.mvc.stay { border-color: rgba(79,245,173,.55); background: rgba(79,245,173,.08); }
+.mvc.stay .n.to b { color: var(--color-mint); }
+.mvc.stay .ar, .mvc.stay .how { color: var(--color-mint); }
+/* 세로가 낮은 화면: 사다리와 카드를 줄인다 */
+@media (max-height: 859px) {
+  .im-b .hdr { padding: 8px 14px 2px; }
+  .im-b .hdr .lcd-name { font-size: 38px; }
+  .im-b .mid { padding: 4px 14px 8px; gap: 7px; }
+  .im-b .rung { padding: 5px 2px 4px; gap: 1px; }
+  .im-b .rung b { font-size: 18px; }
+  .im-b .rung small { display: none; }
+  .im-b .go-t { width: 70px; font-size: 11px; }
+  .im-b .go-t b { font-size: 15px; }
+  .mvc { grid-template-rows: auto; grid-template-columns: auto auto auto 1fr; gap: 0 4px; padding: 4px 8px; }
+  .mvc .how { grid-column: auto; margin: 0 0 0 4px; justify-self: end; }
+  .mvc .n { flex-direction: row; gap: 3px; align-items: baseline; }
+  .mvc .n b { font-size: 15px; }
+}
 .im-b .side { grid-column: 2; grid-row: 1 / span 2; padding: 12px; border-left: 1px solid rgba(79,245,173,.16); background: rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 8px; }
 .im-b .side .fb { flex: 1; }
 
@@ -197,8 +230,10 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
         <label>Key <span class="row"><select class="select" id="key"></select></span></label>
         <label>Scale <span class="row"><select class="select" id="scale"></select><button type="button" class="guess">진행에서 추정</button></span></label>
       </div>
-      <label>코드 진행 <select class="select"><option>직접 입력</option><option>저장한 진행: 코드 진행 1</option><option>노래: クリスマスソング</option></select></label>
-      <form class="entry"><input value="Cmaj7 Am7 Dm7 G7" aria-label="코드 진행"><button class="btn" type="button">적용</button></form>
+      <label>코드 진행
+        <span class="row src"><select class="select" aria-label="코드 진행 가져오기"><option>직접 입력</option><option>저장한 진행: 코드 진행 1</option><option>노래: クリスマスソング</option></select>
+        <input class="input" value="Cmaj7 Am7 Dm7 G7" aria-label="코드 진행"><button class="btn sm" type="button">적용</button></span>
+      </label>
       <div id="feedback" class="fb-wrap"></div>
     </section>
 
@@ -233,8 +268,8 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
 
   <div class="stage">
     <div class="legend">
-      <span><i class="sw chord"></i>지금 코드</span><span><i class="sw chord2"></i>코드톤(다른 옥타브)</span><span><i class="sw root"></i>근음</span><span><i class="sw tension"></i>스케일 음</span>
-      <span><i class="sw avoid"></i>피할 음</span><span><i class="sw blue"></i>블루 노트</span><span><i class="sw outside"></i>스케일 밖</span><span><i class="sw target"></i>다음 코드 목표음</span>
+      <span><i class="sw chord"></i>지금 울리는 코드</span><span><i class="sw chord2"></i>안정적인 음 (코드톤)</span><span><i class="sw root"></i>근음</span><span><i class="sw tension"></i>색을 더하는 음</span>
+      <span><i class="sw avoid"></i>짧게만</span><span><i class="sw blue"></i>블루 노트</span><span><i class="sw outside"></i>스케일 밖</span><span><i class="sw target"></i>다음 코드의 핵심음</span>
     </div>
     <div class="rig">
       <div class="beams" id="beams" aria-hidden="true"></div>
@@ -273,7 +308,7 @@ function spell(root, deg, semi) {
 let key = 'C', scaleId = 'major';
 const scaleTones = () => SCALES[scaleId].iv.map(([d, s, lab]) => ({ ...spell(key, d, s), deg: lab }));
 const PROG = [['C', 'maj7'], ['A', 'm7'], ['D', 'm7'], ['G', '7']];
-let index = 2, variant = (location.hash.match(/v=([abc])/) || [])[1] || 'a';
+let index = 2, variant = (location.hash.match(/v=([abc])/) || [])[1] || 'b';
 const chordAt = (i) => { const p = PROG[((i % PROG.length) + PROG.length) % PROG.length]; return H.chord(p[0], p[1], 0); };
 const TENSION = { 1: '♭9', 2: '9', 3: '♯9', 4: '3', 5: '11', 6: '♯11', 7: '5', 8: '♭13', 9: '13', 10: '♭7', 11: '7' };
 
@@ -325,10 +360,10 @@ function feedbackHtml(cur, next, scale) {
     tension: H.acc(r.label) + ' 텐션. 스케일 안의 음으로 색을 더합니다. ' + H.acc(down.n.en) + '(' + H.acc(down.n.deg) + ')나 ' + H.acc(up.n.en) + '(' + H.acc(up.n.deg) + ')로 이어 가면 안정됩니다.',
     avoid: '코드톤 ' + H.acc(down.n.en) + '와 반음으로 부딪혀 길게 끌면 어색합니다. 짧게 지나가거나 ' + H.acc(down.n.en) + '로 내려가세요.',
     blue: '블루 노트. 블루스 느낌을 내는 경과음입니다. 반음 옆 음으로 이어 가세요.',
-    outside: '스케일 밖의 음. 반음 ' + (up.d === 1 ? '위 ' + H.acc(up.n.en) : down.d === 1 ? '아래 ' + H.acc(down.n.en) : '옆 코드톤') + '(으)로 바로 가면 꾸밈음이 됩니다.',
+    outside: '스케일 밖의 음. 반음 ' + (up.d === 1 ? '위 ' + H.acc(up.n.en) + '(' + H.acc(up.n.ko) + ')로' : down.d === 1 ? '아래 ' + H.acc(down.n.en) + '(' + H.acc(down.n.ko) + ')로' : '옆 코드톤으로') + ' 바로 가면 꾸밈음이 됩니다.',
   };
   return '<div class="fb"><div class="head"><span class="lbl">방금 친 음</span><b>' + H.acc(name.en) + '</b><span class="role ' + r.kind + '">' +
-    ({ root: '근음', chord: '코드톤 ' + H.acc(r.label), tension: '텐션 ' + H.acc(r.label), avoid: '피할 음', blue: '블루 노트', outside: '스케일 밖' })[r.kind] + '</span></div>' +
+    ({ root: '근음 · 안정', chord: '안정적인 음 · ' + H.acc(r.label), tension: '색을 더하는 음 · ' + H.acc(r.label), avoid: '짧게만', blue: '블루 노트', outside: '스케일 밖' })[r.kind] + '</span></div>' +
     '<p>' + T[r.kind] + (nextRole ? ' 다음 코드 <b>' + next.name + '</b>에서는 ' + H.acc(nextRole.deg) + '음이 됩니다.' : '') + '</p>' +
     '<div class="hist">' + last.slice(0, 8).map((x) => { const rr = role(x % 12, cur, scale); const nm = rr.tone ? rr.tone.en : '·'; return '<span class="' + rr.kind + '">' + H.acc(nm) + '</span>'; }).join('') + '</div></div>';
 }
@@ -337,7 +372,7 @@ function ladderHtml(cur, next, scale) {
   return '<div class="ladder" style="--n:' + scale.length + '">' + scale.map((t) => {
     const r = role(t.pc, cur, scale); const nt = next.notes.find((n) => n.pc === t.pc);
     return '<div class="rung ' + r.kind + (r.kind === 'root' ? ' chord' : '') + '">' + (tg.has(t.pc) ? '<span class="tgt">다음 ' + H.acc(nt.deg) + '</span>' : '') + '<b>' + H.acc(t.en) + '</b><i>' + H.acc(t.ko) + '</i><small>' + H.acc(t.deg) + '</small><span class="role">' +
-      ({ root: '근음', chord: '코드 ' + H.acc(r.label), tension: H.acc(r.label), avoid: '피할 음', blue: '블루', outside: '' })[r.kind] + '</span></div>';
+      ({ root: '근음 · 안정', chord: '안정 <em>' + H.acc(r.label) + '</em>', tension: '색 <em>' + H.acc(r.label) + '</em>', avoid: '짧게만 <em>' + H.acc(r.tens || '') + '</em>', blue: '블루', outside: '' })[r.kind] + '</span></div>';
   }).join('') + '</div>';
 }
 
@@ -366,10 +401,10 @@ function render() {
   } else if (variant === 'b') {
     d.className = 'im im-b';
     d.innerHTML =
-      '<div class="hdr">' + nameHtml(cur) + '<span class="tg now">지금</span><div class="flow"><span class="arr">→</span><span>' + H.acc(next.name) + '</span><span class="tg next">다음</span><span class="arr">→</span><span class="later">' + H.acc(later.name) + '</span><span class="tg later">다다음</span></div></div>' +
-      '<div class="mid"><div><span class="lbl">' + key + ' ' + SCALES[scaleId].ko + ' — 지금 코드 위에서 각 음의 역할</span></div>' + ladderHtml(cur, next, scale) +
-        '<div class="guide"><span class="mv stay"><span class="lbl">공통음</span>' + (common.length ? common.map((n) => '<b>' + H.acc(n.en) + '</b>').join(' ') + '<em>그대로 두면 다음 코드로 자연스럽게</em>' : '<em>없음</em>') + '</span>' +
-        pairs.filter((p) => p.step !== 0).slice(0, 2).map((p) => '<span class="mv"><b>' + H.acc(p.from.en) + '</b>→<b>' + H.acc(p.to.en) + '</b><em>' + stepTxt(p.step) + ' · ' + next.name + '의 ' + H.acc(p.to.deg) + '음</em></span>').join('') + '</div></div>' +
+      '<div class="hdr">' + nameHtml(cur) + '<span class="tg now">지금</span><div class="flow"><span class="arr">→</span><span>' + H.acc(next.name) + '</span><span class="tg next">다음</span><span class="arr">→</span><span class="later">' + H.acc(later.name) + '</span><span class="tg later">다다음</span></div><span class="lbl sc">' + H.pretty(key) + ' ' + SCALES[scaleId].ko + ' · 지금 코드 위에서 각 음의 역할</span></div>' +
+      '<div class="mid">' + ladderHtml(cur, next, scale) +
+        '<div class="go"><span class="go-t">다음 코드<br><b>' + H.acc(next.name) + '</b>로 갈 때</span>' + pairs.map((p) =>
+          '<span class="mvc' + (p.step === 0 ? ' stay' : '') + '"><span class="n"><b>' + H.acc(p.from.en) + '</b><i>' + H.acc(p.from.ko) + '</i></span><span class="ar">' + (p.step === 0 ? '━' : p.step > 0 ? '↗' : '↘') + '</span><span class="n to"><b>' + H.acc(p.to.en) + '</b><i>' + H.acc(p.to.ko) + '</i></span><span class="how">' + (p.step === 0 ? '그대로' : stepTxt(p.step)) + '</span></span>').join('') + '</div></div>' +
       '';
   } else {
     d.className = 'im im-c';
