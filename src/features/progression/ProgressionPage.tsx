@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Acc } from '../../components/Acc'
-import { ChordFacts, ChordName, Lcd, NotesPanel } from '../../components/panels'
+import { Lcd } from '../../components/panels'
 import { Stage } from '../../components/Stage'
 import { Tray, stepTarget } from '../../components/Tray'
 import { flashChord, strum } from '../../input/noteBus'
@@ -14,12 +13,12 @@ import {
   PROGRESSION_PRESETS, ROOTS, chordName, formatPitchName, parseChordList, parsePitchName, pitchNameKey, presetChords,
   transposeFromC, voiceSequence,
 } from '../../theory'
-import { noteStrips, stageMarks } from '../chordView'
+import { stageMarks } from '../chordView'
+import { NowNext } from './NowNext'
 import { Transport } from '../song/Transport'
 import { usePosition } from '../song/usePosition'
 
 const BEATS = 4
-const INVERSIONS = ['기본 자리', '1전위', '2전위', '3전위', '4전위']
 
 export default function ProgressionPage() {
   const set = useActiveSet()
@@ -60,7 +59,6 @@ export default function ProgressionPage() {
 
   const chord = chords[index]
   const voicing = chord ? source.voicings[index] : undefined
-  const next = chords.length > 1 && index >= 0 ? chords[(index + 1) % chords.length] : null
   const animKey = `${set.items[index]?.id ?? 'none'}|${baseOctave}|${set.transpose ?? 0}|${options.smooth}|${options.leftHand}`
 
   const sound = (i: number) => { const v = source.voicings[i]; if (v) strum(v.notes.map((n) => n.midi)) }
@@ -74,7 +72,7 @@ export default function ProgressionPage() {
 
   return (
     <>
-      <main className="main">
+      <main className="main merged">
         <section className="panel">
           <SetList activeId={set.id} />
           <PresetRow />
@@ -83,15 +81,7 @@ export default function ProgressionPage() {
 
         <section className="panel">
           {chord ? (
-            <Lcd aside={next && (
-              <div className="next-up">
-                {options.smooth && voicing && voicing.inversion > 0 && <span style={{ color: 'var(--color-amber)' }}>{INVERSIONS[voicing.inversion]}<br /></span>}
-                다음 코드<b><Acc text={chordName(next)} /></b>
-              </div>
-            )}>
-              <ChordName chord={chord} />
-              <ChordFacts chord={chord} />
-            </Lcd>
+            <NowNext chords={chords} voicings={source.voicings} index={index} leftHand={options.leftHand} smooth={options.smooth} />
           ) : (
             <Lcd>
               <div className="lcd-name small">코드를 담아 보세요</div>
@@ -105,13 +95,6 @@ export default function ProgressionPage() {
             <button className="btn" type="button" disabled={!chords.length} onClick={() => step(1)}>다음 코드</button>
             <button className="btn go push" type="button" disabled={!chord} onClick={() => sound(index)}>소리 듣기</button>
           </div>
-        </section>
-
-        <section className="panel">
-          <h2>구성음</h2>
-          {chord && voicing
-            ? <NotesPanel strips={noteStrips(chord, voicing.notes, options.leftHand && !chord.bass ? '왼손' : '베이스')} animKey={animKey} />
-            : <div className="empty">코드를 고르면 구성음이 여기에 나옵니다.</div>}
         </section>
       </main>
 
