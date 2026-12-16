@@ -273,6 +273,11 @@
   .beatdots i.on { background: var(--color-mint); box-shadow: 0 0 10px var(--color-mint); }
   .beatdots i.on:first-child { background: var(--color-amber); box-shadow: 0 0 10px var(--color-amber); }
 
+  .dock { position: relative; z-index: 3; display: flex; flex-direction: column; }
+  .dock .tray { min-height: 52px; box-shadow: none; }
+  .preset { display: flex; gap: 6px; margin-top: 8px; flex: none; }
+  .preset .select:first-child { flex: 1; min-width: 0; }
+
   /* 가사 악보: 보이는 줄 수(--rows)에 따라 글자 크기가 달라진다 */
   .sheet { flex: 1; min-height: 0; overflow: hidden; position: relative; --bar-h: 34px; --ch: 17px; --ly: 17px; --ko: 13px; }
   .sheet[data-rows="1"] { --bar-h: 76px; --ch: 44px; --ly: 34px; --ko: 19px; }

@@ -1,17 +1,15 @@
 import { Reorder } from 'motion/react'
-import { useRef } from 'react'
-import { useActiveSet, useProgression, type ProgressionItem } from '../store/progression'
-import { chordName, fromChordData } from '../theory'
+import { useMemo, useRef } from 'react'
+import { shownChords, useActiveSet, useProgression } from '../store/progression'
+import { chordName, type Chord } from '../theory'
 import { Acc } from './Acc'
 
 interface Props {
   /** 코드를 골랐을 때 (칩을 누르거나 이전·다음) */
-  onGo: (index: number, item: ProgressionItem) => void
+  onGo: (index: number, chord: Chord) => void
   /** 순서 바꾸기·빼기 허용 */
   editable?: boolean
 }
-
-const label = (item: ProgressionItem) => chordName(fromChordData(item)!)
 
 /** 담아 둔 코드들이 차례로 놓이는 줄 */
 export function Tray({ onGo, editable }: Props) {
@@ -21,10 +19,12 @@ export function Tray({ onGo, editable }: Props) {
   const removeItem = useProgression((s) => s.removeItem)
   const dragging = useRef(false)
   const { items } = set
+  const chords = useMemo(() => shownChords(set), [set])
+  const label = (i: number) => chordName(chords[i])
   const step = (d: number) => {
     if (!items.length) return
     const next = index < 0 ? (d > 0 ? 0 : items.length - 1) : (index + d + items.length) % items.length
-    onGo(next, items[next])
+    onGo(next, chords[next])
   }
 
   return (
@@ -39,13 +39,13 @@ export function Tray({ onGo, editable }: Props) {
               key={item.id} value={item} as="li" className="chip" aria-current={i === index}
               onDragStart={() => { dragging.current = true }}
               onDragEnd={() => { setTimeout(() => { dragging.current = false }, 0) }}
-              onClick={() => { if (!dragging.current) onGo(i, item) }}
+              onClick={() => { if (!dragging.current) onGo(i, chords[i]) }}
               whileDrag={{ scale: 1.08, zIndex: 5 }}
             >
               <span className="chip-n">{i + 1}</span>
-              <Acc text={label(item)} />
+              <Acc text={label(i)} />
               <button
-                type="button" className="del" aria-label={`${label(item)} 빼기`}
+                type="button" className="del" aria-label={`${label(i)} 빼기`}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => { e.stopPropagation(); removeItem(item.id) }}
               >×</button>
@@ -56,9 +56,9 @@ export function Tray({ onGo, editable }: Props) {
         <ul className="chips">
           {items.map((item, i) => (
             <li key={item.id}>
-              <button type="button" className="chip" aria-current={i === index} onClick={() => onGo(i, item)}>
+              <button type="button" className="chip" aria-current={i === index} onClick={() => onGo(i, chords[i])}>
                 <span className="chip-n">{i + 1}</span>
-                <Acc text={label(item)} />
+                <Acc text={label(i)} />
               </button>
             </li>
           ))}
@@ -72,10 +72,11 @@ export function Tray({ onGo, editable }: Props) {
 }
 
 /** 이전·다음 단축키용: 지금 진행에서 d 만큼 옮긴 자리 */
-export function stepTarget(d: number): { index: number; item: ProgressionItem } | null {
+export function stepTarget(d: number): { index: number; chord: Chord } | null {
   const s = useProgression.getState()
-  const items = (s.sets.find((x) => x.id === s.activeId) ?? s.sets[0]).items
-  if (!items.length) return null
-  const index = s.index < 0 ? (d > 0 ? 0 : items.length - 1) : (s.index + d + items.length) % items.length
-  return { index, item: items[index] }
+  const set = s.sets.find((x) => x.id === s.activeId) ?? s.sets[0]
+  const n = set.items.length
+  if (!n) return null
+  const index = s.index < 0 ? (d > 0 ? 0 : n - 1) : (s.index + d + n) % n
+  return { index, chord: shownChords(set)[index] }
 }

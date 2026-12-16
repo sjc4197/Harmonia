@@ -1,5 +1,5 @@
 import { player } from '../../song/player'
-import { MAX_TRANSPOSE } from '../../song/model'
+import { MAX_BPM, MAX_TRANSPOSE, MIN_BPM } from '../../song/model'
 import { PATTERNS, type PatternId } from '../../song/patterns'
 import { useSongs } from '../../store/songs'
 import type { PlayPosition } from './usePosition'
@@ -13,10 +13,13 @@ interface Props {
   onTranspose?: (n: number) => void
   /** 줄 수 선택을 보일지 (가사 악보가 있는 화면에서만) */
   showRows?: boolean
+  /** 빠르기 조절 (코드 진행 화면에서만. 곡은 곡 편집에서 정한다) */
+  bpm?: number
+  onBpm?: (bpm: number) => void
 }
 
 /** 재생, 위치, 메트로놈·반주·보이싱 설정이 모인 줄 */
-export function Transport({ pos, totalBars, beatsPerBar, transpose, onTranspose, showRows }: Props) {
+export function Transport({ pos, totalBars, beatsPerBar, transpose, onTranspose, showRows, bpm, onBpm }: Props) {
   const options = useSongs((s) => s.options)
   const setOption = useSongs((s) => s.setOption)
   const empty = totalBars === 0
@@ -31,6 +34,16 @@ export function Transport({ pos, totalBars, beatsPerBar, transpose, onTranspose,
       <span className="beatdots" aria-hidden="true">
         {Array.from({ length: beatsPerBar }, (_, i) => <i key={i} className={pos.playing && i === pos.beatInBar ? 'on' : ''} />)}
       </span>
+      {onBpm && bpm !== undefined && (
+        <span className="field">
+          빠르기
+          <span className="stepper">
+            <button type="button" aria-label="느리게" disabled={bpm <= MIN_BPM} onClick={() => onBpm(Math.max(MIN_BPM, bpm - 5))}>−</button>
+            <b style={{ minWidth: 38 }}>{bpm}</b>
+            <button type="button" aria-label="빠르게" disabled={bpm >= MAX_BPM} onClick={() => onBpm(Math.min(MAX_BPM, bpm + 5))}>+</button>
+          </span>
+        </span>
+      )}
       <span className="sep" />
       <button className="tog" type="button" aria-pressed={options.metronome} onClick={() => setOption('metronome', !options.metronome)}>메트로놈</button>
       <button className="tog" type="button" aria-pressed={options.sound} onClick={() => setOption('sound', !options.sound)}>코드 소리</button>

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { toChordData, type Chord, type ChordData } from '../theory'
+import { fromChordData, toChordData, transposeBySemitones, type Chord, type ChordData } from '../theory'
 
 /** 담아 둔 코드 하나. 순서를 바꿔도 구분되도록 id 를 붙인다. */
 export interface ProgressionItem extends ChordData {
@@ -11,6 +11,8 @@ export interface ProgressionSet {
   id: string
   name: string
   items: ProgressionItem[]
+  /** 키 올리기(+)·내리기(-). 반음 단위, -6 ~ +6. 담아 둔 코드는 그대로 두고 보여 줄 때만 옮긴다 */
+  transpose?: number
 }
 
 interface ProgressionState {
@@ -26,6 +28,8 @@ interface ProgressionState {
   selectSet: (id: string) => void
   renameSet: (id: string, name: string) => void
   deleteSet: (id: string) => void
+  /** 지금 진행의 키를 옮긴다 */
+  setTranspose: (n: number) => void
 }
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2))
@@ -81,6 +85,7 @@ export const useProgression = create<ProgressionState>()(
           const activeId = s.activeId === id ? sets[0].id : s.activeId
           return { sets, activeId, index: s.activeId === id ? -1 : s.index }
         }),
+        setTranspose: (n) => set((s) => ({ sets: patchActive(s, (x) => ({ ...x, transpose: Math.max(-6, Math.min(6, n)) })) })),
       }
     },
     {
@@ -92,4 +97,9 @@ export const useProgression = create<ProgressionState>()(
 
 export function useActiveSet(): ProgressionSet {
   return useProgression((s) => s.sets.find((x) => x.id === s.activeId) ?? s.sets[0])
+}
+
+/** 진행의 코드들을 화면에 보일 모양(키를 옮긴 뒤)으로 돌려준다 */
+export function shownChords(set: ProgressionSet): Chord[] {
+  return transposeBySemitones(set.items.map((i) => fromChordData(i)!), set.transpose ?? 0)
 }

@@ -5,8 +5,8 @@ import { Tray, stepTarget } from '../../components/Tray'
 import { strum } from '../../input/noteBus'
 import { useShortcuts } from '../../lib/useShortcuts'
 import { MAX_OCTAVE, MIN_OCTAVE, currentChord, useLearn } from '../../store/learn'
-import { useProgression, type ProgressionItem } from '../../store/progression'
-import { chordName, fromChordData, inversionCount, voiceChord, type ChordTypeId } from '../../theory'
+import { useProgression } from '../../store/progression'
+import { chordName, inversionCount, voiceChord, type Chord, type ChordTypeId } from '../../theory'
 import { noteStrips, stageMarks } from '../chordView'
 
 const INVERSIONS = ['기본 자리', '1전위', '2전위', '3전위']
@@ -29,12 +29,12 @@ export default function LearnPage() {
   const pickType = (type: ChordTypeId) => { learn.setType(type); leaveTray(); playCurrent() }
   const pickInversion = (n: number) => { learn.setInversion(n); playCurrent() }
   const shiftOctave = (d: number) => { learn.shiftOctave(d); playCurrent() }
-  const goTray = (index: number, item: ProgressionItem) => {
-    learn.setChord(fromChordData(item)!)
+  const goTray = (index: number, picked: Chord) => {
+    learn.setChord(picked)
     useProgression.getState().setIndex(index)
     playCurrent()
   }
-  const step = (d: number) => { const t = stepTarget(d); if (t) goTray(t.index, t.item) }
+  const step = (d: number) => { const t = stepTarget(d); if (t) goTray(t.index, t.chord) }
 
   useShortcuts({ left: () => step(-1), right: () => step(1), space: playCurrent })
 

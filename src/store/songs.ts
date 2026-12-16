@@ -15,6 +15,8 @@ export interface PlayOptions {
   leftHand: boolean
   /** 앞 코드와 가까운 자리(전위)로 이어 갈지 */
   smooth: boolean
+  /** 코드 진행을 재생할 때의 빠르기 */
+  bpm: number
 }
 
 interface SongsState {
@@ -41,7 +43,7 @@ export const useSongs = create<SongsState>()(
     (set) => ({
       songs: [],
       activeId: null,
-      options: { rows: 3, metronome: false, sound: true, pattern: 'block', leftHand: false, smooth: false },
+      options: { rows: 3, metronome: false, sound: true, pattern: 'block', leftHand: false, smooth: false, bpm: 90 },
       setOption: (key, value) => set((s) => ({ options: { ...s.options, [key]: value } })),
       createSong: () => {
         const song = newSong('새 곡')
@@ -74,7 +76,15 @@ export const useSongs = create<SongsState>()(
         ...song, lines: song.lines.filter((l) => l.id !== lineId),
       }))),
     }),
-    { name: 'harmonia.songs.v1', partialize: ({ songs, activeId, options }) => ({ songs, activeId, options }) },
+    {
+      name: 'harmonia.songs.v1',
+      partialize: ({ songs, activeId, options }) => ({ songs, activeId, options }),
+      // 나중에 생긴 설정 항목은 기본값으로 채운다
+      merge: (saved, current) => {
+        const s = (saved ?? {}) as Partial<SongsState>
+        return { ...current, ...s, options: { ...current.options, ...s.options } }
+      },
+    },
   ),
 )
 
