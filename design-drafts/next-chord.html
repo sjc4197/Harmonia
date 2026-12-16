@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Harmonia 시안 — 코드 진행 화면의 다음 코드</title>
+<title>Harmonia 시안 — 코드 진행 화면: 지금 음과 다음 음</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Sora:wght@600&display=swap" rel="stylesheet">
@@ -14,87 +14,105 @@
   --color-stage: #0b0d0e; --color-ink: #e4e8e3; --color-dim: #8d969c; --color-line: #3a4047;
   --color-mint: #4ff5ad; --color-amber: #ffb454; --color-wrong: #ff6b6b;
   --font-sans: 'IBM Plex Sans KR', sans-serif; --font-disp: 'Chakra Petch', 'IBM Plex Sans KR', sans-serif;
+  /* 다음 코드는 하늘색으로 지금 코드(민트)와 구분한다 */
+  --next: #7cc8ff; --next-dim: rgba(124,200,255,.1); --next-line: rgba(124,200,255,.45);
 }
 html { background: var(--color-stage); }
 body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
-.pick-draft button { font: inherit; background: none; border: 0; cursor: pointer; }
 /* 앱에서는 Tailwind 가 단추 기본 모양을 지운다. 시안에서는 같은 일을 가장 낮은 층에서 한다 */
 @layer base { button, input, select { font: inherit; color: inherit; background: none; border: 0; } button { cursor: pointer; } }
 
-/* 시안 고르기 (시안 화면에만 있는 것) */
 .pick-draft { position: fixed; z-index: 50; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(13,15,16,.92); border: 1px solid #3a4047; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
-.pick-draft button { padding: 8px 14px; border-radius: 7px; color: #8d969c; font-weight: 600; }
+.pick-draft button { font: inherit; background: none; border: 0; cursor: pointer; padding: 8px 14px; border-radius: 7px; color: #8d969c; font-weight: 600; }
 .pick-draft button[aria-pressed="true"] { background: var(--color-mint); color: #03170e; }
 
-/* 공통: 디스플레이를 위아래로 나눠 쓴다 */
+/* 가운데와 오른쪽 패널을 하나로 합친 모양 (A, B) */
+.main.merged { grid-template-columns: 404px minmax(0, 1fr); }
+.main.merged > .panel:nth-child(3) { display: none; }
+
 .nx { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 6px; border: 1px solid #1c4133; background: radial-gradient(130% 150% at 30% 0%, #133024, #0b1813 70%); box-shadow: inset 0 0 50px rgba(0,0,0,.7); }
 .nx::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
-.nx .lcd-name { animation: none; }
-.nx-label { font-size: 12px; color: #6fa28d; display: flex; align-items: center; gap: 8px; }
-.nx-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.nc { min-width: 54px; padding: 7px 10px 6px; border-radius: 5px; border: 1px solid #2a7d5f; background: rgba(79,245,173,.07); display: flex; flex-direction: column; align-items: center; gap: 2px; animation: chipIn .35s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * 60ms); }
-.nc b { font: 700 22px/1 var(--font-disp); color: var(--color-ink); }
-.nc i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--color-mint); }
+.tagline { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 99px; }
+.tagline.now { color: #03170e; background: var(--color-mint); }
+.tagline.next { color: #04131f; background: var(--next); }
+
+/* 음 칩: 지금 = 민트, 다음 = 하늘색 */
+.nc { min-width: 58px; padding: 7px 10px 6px; border-radius: 6px; border: 1px solid #2a7d5f; background: rgba(79,245,173,.08); display: flex; flex-direction: column; align-items: center; gap: 2px; animation: chipIn .35s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * 60ms); }
+.nc b { font: 700 24px/1 var(--font-disp); color: var(--color-ink); }
+.nc i { font-style: normal; font-size: 15px; font-weight: 600; color: var(--color-mint); }
 .nc small { font: 600 10.5px/1 var(--font-disp); color: #6fa28d; }
 .nc.root b { color: var(--color-amber); }
-.nc.same { border-color: var(--color-mint); box-shadow: 0 0 14px rgba(79,245,173,.35); }
+.nc.next { border-color: var(--next-line); background: var(--next-dim); }
+.nc.next i { color: var(--next); }
+.nc.next small { color: #6f9cbf; }
 @keyframes chipIn { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+.step { font-size: 11.5px; color: var(--color-dim); white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.2; }
+.step b { font-size: 16px; line-height: 1; color: #5c6a66; }
+.step.same { color: var(--color-mint); }
+.step.same b { color: var(--color-mint); }
 
-/* A. 지금 | 다음 나란히 */
-.nx-a { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-.nx-a .now { padding: 14px 22px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-.nx-a .next { padding: 14px 20px; border-left: 1px solid rgba(79,245,173,.18); background: linear-gradient(90deg, rgba(0,0,0,.18), transparent); display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
-.nx-a .next .lcd-name { font-size: clamp(44px, 4.2vw, 64px); color: #9fdcc3; text-shadow: 0 0 18px rgba(79,245,173,.35); }
-.nx-a .after { font-size: 12px; color: #6fa28d; }
-.nx-a .after b { font: 600 16px/1 var(--font-disp); color: #9fdcc3; margin-left: 6px; }
+/* A. 지금 → 다음 두 칸 */
+.nx-a { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); }
+.nx-a .half { padding: 16px 22px; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
+.nx-a .half.next { background: linear-gradient(90deg, transparent, rgba(124,200,255,.05)); }
+.nx-a .title { display: flex; align-items: center; gap: 14px; }
+.nx-a .title .lcd-name { font-size: clamp(60px, 5.4vw, 88px); }
+.nx-a .half.next .lcd-name { color: var(--next); text-shadow: 0 0 22px rgba(124,200,255,.45), 0 0 2px #fff; }
+.nx-a .half.next .lcd-tn { color: #cbe8ff; }
+.nx-a .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.nx-a .arrow { display: grid; place-items: center; font: 700 38px/1 var(--font-disp); color: #3d5f54; }
 
-/* B. 아래에 다음 코드 줄 */
-.nx-b { display: flex; flex-direction: column; }
-.nx-b .now { display: flex; align-items: center; gap: 22px; padding: 12px 22px 10px; min-width: 0; }
-.nx-b .now .lcd-name { font-size: clamp(60px, 6vw, 92px); }
-.nx-b .now .facts { min-width: 0; }
-.nx-b .now .lcd-row { margin-top: 0; }
-.nx-b .queue { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; padding: 10px 14px 12px; border-top: 1px solid rgba(79,245,173,.16); background: rgba(0,0,0,.16); min-height: 0; }
-.nx-b .card { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(79,245,173,.18); background: rgba(79,245,173,.04); min-width: 0; }
-.nx-b .card .nm { display: flex; flex-direction: column; gap: 2px; min-width: 62px; }
-.nx-b .card .nm span { font-size: 11.5px; color: #6fa28d; }
-.nx-b .card .nm b { font: 700 32px/1 var(--font-disp); color: #9fdcc3; white-space: nowrap; }
-.nx-b .card.later { opacity: .62; }
-.nx-b .card.later .nm b { font-size: 24px; }
-.nx-b .inline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--color-mint); }
-.nx-b .inline b { font: 700 16px/1 var(--font-disp); color: var(--color-ink); }
-.nx-b .queue .nc { padding: 5px 9px 4px; min-width: 48px; }
-.nx-b .queue .nc b { font-size: 19px; }
+/* D. 지금 → 다음 → 다다음 세 칸 (다다음은 조금 작게) */
+.nx-d { display: grid; grid-template-columns: minmax(0, 1.15fr) 34px minmax(0, 1fr) 34px minmax(0, .82fr); }
+.nx-d .half { padding: 18px 16px 14px; display: flex; flex-direction: column; justify-content: flex-start; gap: 9px; min-width: 0; }
+.nx-d .title { min-height: 66px; }
+.nx-d .half.next { background: linear-gradient(90deg, transparent, rgba(124,200,255,.05)); }
+.nx-d .half.later { opacity: .78; }
+.nx-d .title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nx-d .title .lcd-name { font-size: clamp(48px, 4.4vw, 76px); }
+.nx-d .half.later .title .lcd-name { font-size: clamp(38px, 3.4vw, 58px); }
+.nx-d .half.next .lcd-name, .nx-d .half.later .lcd-name { color: var(--next); text-shadow: 0 0 22px rgba(124,200,255,.4), 0 0 2px #fff; }
+.nx-d .half .lcd-tn { font-size: 15px; white-space: nowrap; }
+.nx-d .chips { display: flex; gap: 5px; flex: none; align-items: flex-start; }
+.nx-d .fx-row.tight .fx-gap { display: none; }
+.nx-d .nc { min-width: 0; flex: 1 1 0; max-width: 64px; padding: 6px 4px 5px; }
+.nx-d .nc b { font-size: 20px; }
+.nx-d .nc i { font-size: 13.5px; }
+.nx-d .half.later .nc { max-width: 52px; padding: 5px 3px 4px; }
+.nx-d .half.later .nc b { font-size: 16px; }
+.nx-d .half.later .nc i { font-size: 12px; }
+.nx-d .half.later .nc small { display: none; }
+.nx-d .arrow { display: grid; place-items: center; font: 700 26px/1 var(--font-disp); color: #3d5f54; }
+.tagline.later { color: #04131f; background: rgba(124,200,255,.6); }
 
-/* C. 이어지는 음 (손 옮기기) */
-.nx-c { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
-.nx-c .now { padding: 14px 20px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid rgba(79,245,173,.16); }
-.nx-c .now .lcd-name { font-size: clamp(60px, 5.6vw, 86px); }
-.nx-c .move { position: relative; padding: 12px 18px 10px; display: flex; flex-direction: column; min-width: 0; }
-.nx-c .move .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.nx-c .move .head b { font: 700 24px/1 var(--font-disp); color: #9fdcc3; margin: 0 2px; }
-.nx-c .lanes { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
-.nx-c .lane { position: absolute; left: 0; right: 0; height: 64px; }
-.nx-c .lane.top { top: 0; }
-.nx-c .lane.bottom { bottom: 0; }
-.nx-c .lane .nc { position: absolute; transform: translateX(-50%); min-width: 56px; padding: 5px 8px; white-space: nowrap; }
-.nx-c .lane.bottom .nc { bottom: 0; }
-.nx-c .lane .nc small { font: 500 10.5px/1.2 var(--font-sans); color: var(--color-amber); }
-.nx-c .lane .nc.same small { color: var(--color-mint); }
-.nx-c .lane .nc b { font-size: 18px; }
-.nx-c .lane .nc i { font-size: 12.5px; }
-.nx-c .lane.top .nc { opacity: .55; border-color: #3a4a44; background: rgba(255,255,255,.03); }
-.nx-c svg { position: absolute; left: 0; top: 46px; width: 100%; height: calc(100% - 110px); overflow: visible; }
-.nx-c svg path { fill: none; stroke-width: 2; }
-.nx-c svg path.same { stroke: var(--color-mint); }
-.nx-c svg path.move { stroke: var(--color-amber); stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
-.nx-c svg text { font: 600 11px var(--font-sans); fill: var(--color-amber); text-anchor: middle; paint-order: stroke; stroke: #0b1813; stroke-width: 4px; }
-.nx-c svg text.same { fill: var(--color-mint); }
-@keyframes dash { to { stroke-dashoffset: -18; } }
-.nx-c .legend { display: flex; gap: 12px; font-size: 11px; color: #6fa28d; white-space: nowrap; }
-.nx-c .legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--color-mint); vertical-align: middle; margin-right: 5px; }
-.nx-c .legend i.mv { border-top: 2px dashed var(--color-amber); }
+/* B. 손가락 줄 */
+.nx-b { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+.nx-b .now { padding: 16px 22px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid rgba(79,245,173,.16); min-width: 0; }
+.nx-b .now .lcd-name { font-size: clamp(60px, 5.4vw, 88px); }
+.nx-b .table { padding: 14px 20px; display: grid; grid-template-columns: 78px repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: auto auto auto; align-items: center; gap: 6px 10px; align-content: center; }
+.nx-b .rowhead { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.nx-b .rowhead b { font: 700 26px/1 var(--font-disp); }
+.nx-b .rowhead.now b { color: var(--color-mint); }
+.nx-b .rowhead.next b { color: var(--next); }
+.nx-b .table .nc { justify-self: stretch; }
+.nx-b .legend { grid-column: 1 / -1; font-size: 11.5px; color: #6fa28d; margin-top: 2px; }
+
+/* C. 오른쪽 구성음 패널을 지금 / 다음 표로 */
+.nx-c { display: flex; flex-direction: column; }
+.nx-c .now { flex: 1; padding: 14px 22px; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+.nx-c .nextbar { display: flex; align-items: center; gap: 12px; padding: 10px 22px; border-top: 1px solid rgba(124,200,255,.2); background: linear-gradient(90deg, rgba(124,200,255,.08), transparent); }
+.nx-c .nextbar b { font: 700 30px/1 var(--font-disp); color: var(--next); text-shadow: 0 0 16px rgba(124,200,255,.4); }
+.nx-c .nextbar span { font-size: 12.5px; color: #8fb6d4; }
+.vtable { flex: 1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: auto 1fr auto auto auto; gap: 6px; min-height: 0; }
+.vtable .deg { text-align: center; font: 600 12px/1 var(--font-disp); color: var(--color-dim); }
+.vtable .meter { justify-self: center; width: 12px; min-height: 30px; border-radius: 2px; background: repeating-linear-gradient(to top, var(--color-mint) 0 4px, transparent 4px 6px) bottom / 100% 9% no-repeat, repeating-linear-gradient(to top, #2f353b 0 4px, #15181a 4px 6px); }
+.vtable .nc { padding: 6px 4px 5px; min-width: 0; }
+.vtable .nc b { font-size: 21px; }
+.vtable .nc i { font-size: 13.5px; }
+.vtable .nc.next { padding: 4px 4px; }
+.vtable .nc.next b { font-size: 17px; }
+.vtable .nc.next i { font-size: 12px; }
+.panel h2 .side.pair { display: inline-flex; gap: 5px; }
 </style>
 </head>
 <body>
@@ -110,7 +128,7 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
     <div><button class="gear" type="button">설정</button></div>
   </header>
 
-  <main class="main">
+  <main class="main" id="main">
     <section class="panel">
       <h2>코드 진행 목록 <button class="btn sm side" type="button">새 진행</button></h2>
       <div class="sets"><div class="set" aria-current="true"><button type="button" class="pick">코드 진행 1</button><small>코드 8개</small></div></div>
@@ -129,8 +147,8 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
     </section>
 
     <section class="panel">
-      <h2>구성음</h2>
-      <div class="notes" id="notes"></div>
+      <h2 id="right-title">구성음</h2>
+      <div id="right"></div>
     </section>
   </main>
 
@@ -154,85 +172,98 @@ body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
 </div>
 
 <div class="pick-draft" role="group" aria-label="시안 고르기">
-  <button type="button" data-v="a">A. 지금 | 다음 나란히</button>
-  <button type="button" data-v="b">B. 아래에 다음 코드 줄</button>
-  <button type="button" data-v="c">C. 이어지는 음</button>
+  <button type="button" data-v="a">A. 지금 → 다음 두 칸</button>
+  <button type="button" data-v="b">B. 손가락 줄</button>
+  <button type="button" data-v="c">C. 구성음 패널에 지금·다음</button>
+  <button type="button" data-v="d">D. 지금 → 다음 → 다다음</button>
 </div>
 
 <script src="shared.js"></script>
 <script>
 // 시안 화면: 캐논 진행 C 조, 다섯째 코드(F)를 보고 있는 상태. 이전·다음으로 넘겨 볼 수 있다.
 const H = window.Harmonia;
-const PROG = [['C', 'M'], ['G', 'M'], ['A', 'm'], ['E', 'm'], ['F', 'M'], ['C', 'M'], ['F', 'M'], ['G', 'M']];
-let index = 4;
-let variant = (location.hash.match(/v=([abc])/) || [])[1] || 'a';
-const chordAt = (i) => H.chord(PROG[(i + PROG.length) % PROG.length][0], PROG[(i + PROG.length) % PROG.length][1], 0);
+// 주소 끝에 &tension 을 붙이면 음이 4~6개인 텐션 코드 진행으로 본다 (칸 폭 확인용)
+const TENSION = /tension/.test(location.hash);
+const PROG = TENSION
+  ? [['D', 'm9'], ['G', '13'], ['C', 'maj9'], ['A', '7b9'], ['D', 'm9'], ['G', '7sus4'], ['C', '69'], ['C', 'maj9']]
+  : [['C', 'M'], ['G', 'M'], ['A', 'm'], ['E', 'm'], ['F', 'M'], ['C', 'M'], ['F', 'M'], ['G', 'M']];
+let index = TENSION ? 0 : 4;
+let variant = (location.hash.match(/v=([abcd])/) || [])[1] || 'a';
+const at = (i) => PROG[((i % PROG.length) + PROG.length) % PROG.length];
+const chordAt = (i) => H.chord(at(i)[0], at(i)[1], 0);
 const nameHtml = (c) => '<div class="lcd-name" aria-label="' + c.name + '"><span>' + c.root[0] + '</span>' +
   (c.root[1] ? '<span class="nm-a acc">' + (c.root[1] === '#' ? '♯' : '♭') + '</span>' : '') +
   (c.type.sym ? '<span class="nm-s">' + H.acc(c.type.sym) + '</span>' : '') + '</div>';
-const formula = (c) => '<div class="fx-row">' + c.notes.map((n, i) => (n.gapKo ? '<span class="fx-gap">' + n.gapKo + '</span>' : '') + '<span class="fx">' + H.acc(n.deg) + '</span>').join('') + '</div>';
-const chips = (c, opts = {}) => '<div class="chips">' + c.notes.map((n, i) =>
-  '<span class="nc' + (n.isRoot ? ' root' : '') + (opts.same && opts.same.has(n.pc) ? ' same' : '') + '" style="--i:' + i + '"><b>' + H.acc(n.en) + '</b><i>' + H.acc(n.ko) + '</i>' + (opts.deg === false ? '' : '<small>' + H.acc(n.deg) + '</small>') + '</span>').join('') + '</div>';
+const formula = (c) => '<div class="fx-row">' + c.notes.map((n) => (n.gapKo ? '<span class="fx-gap">' + n.gapKo + '</span>' : '') + '<span class="fx">' + H.acc(n.deg) + '</span>').join('') + '</div>';
+const chip = (n, i, next, deg = true) => '<span class="nc' + (n.isRoot ? ' root' : '') + (next ? ' next' : '') + '" style="--i:' + i + '"><b>' + H.acc(n.en) + '</b><i>' + H.acc(n.ko) + '</i>' + (deg ? '<small>' + H.acc(n.deg) + '</small>' : '') + '</span>';
 
-/* 손 옮기기: 지금 코드의 음들을 다음 코드의 음들에 하나씩 짝지어, 손가락이 움직이는 거리의 합이 가장 작은 짝을 고른다.
-   음 수가 다르면 남는 음은 새로 누르거나(다음 코드가 많을 때) 뗀다(지금 코드가 많을 때). */
-function moves(cur, next) {
+/* 지금 코드의 음들을 다음 코드의 음들에 하나씩 짝지어, 손이 움직이는 거리의 합이 가장 작은 짝을 고른다 */
+function pairUp(cur, next) {
   const from = cur.sounding, to = next.notes;
   const nearest = (midi, pc) => { const up = midi + (((pc - midi) % 12) + 12) % 12; return up - midi <= 6 ? up : up - 12; };
   let best = null;
   const k = Math.min(from.length, to.length);
   const permute = (used, picked) => {
     if (picked.length === k) {
-      const pairs = picked.map((t, i) => { const midi = nearest(from[i].midi, to[t].pc); return { from: from[i], to: to[t], step: midi - from[i].midi, target: midi }; });
-      const cost = pairs.reduce((sum, p) => sum + Math.abs(p.step), 0);
+      const pairs = picked.map((t, i) => ({ from: from[i], to: to[t], step: nearest(from[i].midi, to[t].pc) - from[i].midi }));
+      const cost = pairs.reduce((s, p) => s + Math.abs(p.step), 0);
       if (!best || cost < best.cost) best = { cost, pairs };
       return;
     }
     for (let t = 0; t < to.length; t++) if (!used.has(t)) { used.add(t); permute(used, [...picked, t]); used.delete(t); }
   };
   permute(new Set(), []);
-  return best.pairs.map((p) => ({ ...p, same: p.step === 0 }));
+  return best.pairs;
 }
-const stepText = (s) => s === 0 ? '그대로' : (Math.abs(s) === 1 ? '반음 ' : Math.abs(s) === 2 ? '온음 ' : '반음 ' + Math.abs(s) + '개 ') + (s > 0 ? '위' : '아래');
+const stepHtml = (s) => '<span class="step' + (s === 0 ? ' same' : '') + '"><b>' + (s === 0 ? '│' : s > 0 ? '↗' : '↘') + '</b>' +
+  (s === 0 ? '그대로' : (Math.abs(s) === 1 ? '반음' : Math.abs(s) === 2 ? '온음' : '반음 ' + Math.abs(s) + '개') + (s > 0 ? ' 위' : ' 아래')) + '</span>';
 
 function render() {
-  const cur = chordAt(index), next = chordAt(index + 1), later = chordAt(index + 2);
-  const d = document.getElementById('display');
+  const cur = chordAt(index), next = chordAt(index + 1);
+  const pairs = pairUp(cur, next);
+  const d = document.getElementById('display'), main = document.getElementById('main');
+  main.classList.toggle('merged', variant !== 'c');
+  document.getElementById('right').style.cssText = '';
+
   if (variant === 'a') {
     d.className = 'nx nx-a';
-    d.innerHTML = '<div class="now">' + nameHtml(cur) + '<div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) +
-      '<div class="lcd-desc">' + cur.type.desc + '</div></div>' +
-      '<div class="next"><span class="nx-label">다음 코드</span>' + nameHtml(next) + chips(next) +
-      '<div class="after">그다음<b>' + H.acc(later.name) + '</b></div></div>';
+    d.innerHTML =
+      '<div class="half now"><div class="title">' + nameHtml(cur) + '<div><span class="tagline now">지금</span><div class="lcd-tn" style="margin-top:6px">' + cur.type.ko + '</div></div></div>' +
+        '<div class="chips">' + cur.notes.map((n, i) => chip(n, i, false)).join('') + '</div>' + formula(cur) + '</div>' +
+      '<div class="arrow">→</div>' +
+      '<div class="half next"><div class="title">' + nameHtml(next) + '<div><span class="tagline next">다음</span><div class="lcd-tn" style="margin-top:6px">' + next.type.ko + '</div></div></div>' +
+        '<div class="chips">' + next.notes.map((n, i) => chip(n, i + 3, true)).join('') + '</div>' + formula(next) + '</div>';
+  } else if (variant === 'd') {
+    const later = chordAt(index + 2);
+    const col = (c, cls, tag, label, from) => '<div class="half ' + cls + '"><div class="title">' + nameHtml(c) + '<div><span class="tagline ' + tag + '">' + label + '</span><div class="lcd-tn" style="margin-top:5px">' + c.type.ko + '</div></div></div>' +
+      '<div class="chips">' + c.notes.map((n, i) => chip(n, i + from, cls !== 'now')).join('') + '</div>' + (cls === 'now' ? formula(c).replace('fx-row', c.notes.length > 4 ? 'fx-row tight' : 'fx-row') : '') + '</div>';
+    d.className = 'nx nx-d';
+    d.innerHTML = col(cur, 'now', 'now', '지금', 0) + '<div class="arrow">→</div>' + col(next, 'next', 'next', '다음', 3) + '<div class="arrow">→</div>' + col(later, 'later', 'later', '다다음', 6);
   } else if (variant === 'b') {
     d.className = 'nx nx-b';
-    d.innerHTML = '<div class="now">' + nameHtml(cur) + '<div class="facts"><div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) +
-      '<div class="lcd-desc">' + cur.type.desc + '</div></div></div>' +
-      '<div class="queue"><div class="card"><div class="nm"><span>다음</span><b>' + H.acc(next.name) + '</b></div>' + chips(next) + '</div>' +
-      '<div class="card later"><div class="nm"><span>그다음</span><b>' + H.acc(later.name) + '</b></div><div class="inline">' + later.notes.map((n) => '<span><b>' + H.acc(n.en) + '</b> ' + H.acc(n.ko) + '</span>').join('') + '</div></div></div>';
+    d.innerHTML =
+      '<div class="now">' + nameHtml(cur) + '<div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) + '<div class="lcd-desc">' + cur.type.desc + '</div></div>' +
+      '<div class="table" style="--cols:' + pairs.length + '">' +
+        '<div class="rowhead now"><span class="tagline now">지금</span><b>' + H.acc(cur.name) + '</b></div>' + pairs.map((p, i) => chip(p.from, i, false)).join('') +
+        '<div></div>' + pairs.map((p) => stepHtml(p.step)).join('') +
+        '<div class="rowhead next"><span class="tagline next">다음</span><b>' + H.acc(next.name) + '</b></div>' + pairs.map((p, i) => chip(p.to, i + 3, true)).join('') +
+        '<div class="legend">세로로 같은 줄이 같은 손가락입니다. 손이 가장 적게 움직이는 짝으로 맞췄습니다.</div>' +
+      '</div>';
   } else {
     d.className = 'nx nx-c';
-    const m = moves(cur, next);
-    // 낮은 음부터 왼쪽→오른쪽. 위 줄은 지금 코드, 아래 줄은 다음 코드에서 손이 갈 자리
-    const xs = (k, n) => ((k + 0.5) / n) * 100;
-    const bottom = [...m].sort((a, b) => a.target - b.target);
-    const bx = (x) => xs(bottom.indexOf(x), bottom.length);
-    d.innerHTML = '<div class="now">' + nameHtml(cur) + '<div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) + '</div>' +
-      '<div class="move"><div class="head"><span class="nx-label">다음 코드 <b>' + H.acc(next.name) + '</b> 로 손 옮기기</span><div class="legend"><span><i></i>같은 음은 그대로</span><span><i class="mv"></i>가까운 음으로</span></div></div>' +
-      '<div class="lanes">' +
-        '<div class="lane top">' + m.map((x, k) => '<span class="nc' + (x.from.isRoot ? ' root' : '') + '" style="left:' + xs(k, m.length) + '%;--i:' + k + '"><b>' + H.acc(x.from.en) + '</b><i>' + H.acc(x.from.ko) + '</i></span>').join('') + '</div>' +
-        '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + m.map((x, k) => {
-          const x1 = xs(k, m.length), x2 = bx(x);
-          return '<path vector-effect="non-scaling-stroke" class="' + (x.same ? 'same' : 'move') + '" d="M' + x1 + ' 0 C' + x1 + ' 50 ' + x2 + ' 50 ' + x2 + ' 100"/>';
-        }).join('') + '</svg>' +
-        '<div class="lane bottom">' + bottom.map((x, k) => '<span class="nc' + (x.to.isRoot ? ' root' : '') + (x.same ? ' same' : '') + '" style="left:' + xs(k, bottom.length) + '%;--i:' + (k + 3) + '"><b>' + H.acc(x.to.en) + '</b><i>' + H.acc(x.to.ko) + '</i><small>' + stepText(x.step) + '</small></span>').join('') + '</div>' +
-      '</div></div>';
+    d.innerHTML =
+      '<div class="now">' + nameHtml(cur) + '<div class="lcd-row"><span class="lcd-tn">' + cur.type.ko + '</span></div>' + formula(cur) + '<div class="lcd-desc">' + cur.type.desc + '</div></div>' +
+      '<div class="nextbar"><span class="tagline next">다음</span><b>' + H.acc(next.name) + '</b><span>' + next.type.ko + ' · 구성음은 오른쪽 아래 줄</span></div>';
+    document.getElementById('right-title').innerHTML = '구성음 <span class="side pair"><span class="tagline now">지금 ' + H.acc(cur.name) + '</span><span class="tagline next">다음 ' + H.acc(next.name) + '</span></span>';
+    document.getElementById('right').innerHTML = '<div class="vtable" style="--cols:' + pairs.length + '">' +
+      pairs.map((p) => '<span class="deg">' + H.acc(p.from.deg) + '</span>').join('') +
+      pairs.map(() => '<span class="meter"></span>').join('') +
+      pairs.map((p, i) => chip(p.from, i, false, false)).join('') +
+      pairs.map((p) => stepHtml(p.step)).join('') +
+      pairs.map((p, i) => chip(p.to, i + 3, true, false)).join('') + '</div>';
+    document.getElementById('right').style.cssText = 'flex:1;display:flex;min-height:0';
   }
 
-  // 오른쪽 구성음 패널, 코드 진행 줄, 건반 (지금 코드)
-  document.getElementById('notes').innerHTML = cur.notes.map((n, i) =>
-    '<div class="note' + (n.isRoot ? ' root' : '') + '" style="--n:' + i + '"><span class="note-deg">' + H.acc(n.deg) + '</span><span class="note-en">' + H.acc(n.en) +
-    '</span><span class="note-ko">' + H.acc(n.ko) + '</span><span class="note-iv">' + n.ivKo + '</span></div>').join('');
   document.getElementById('tray').innerHTML = PROG.map((p, i) => '<li><button type="button" class="chip" data-i="' + i + '" aria-current="' + (i === index) + '"><span class="chip-n">' + (i + 1) + '</span>' + H.acc(chordAt(i).name) + '</button></li>').join('');
   document.getElementById('cnt').textContent = (index + 1) + ' / ' + PROG.length;
   const on = new Map(cur.sounding.map((n, i) => [n.midi, { n, i }]));
@@ -249,7 +280,6 @@ function render() {
   document.querySelectorAll('.pick-draft button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === variant));
 }
 
-// 건반 (C3 ~ B5)
 (function buildPiano() {
   const piano = document.getElementById('piano'), LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], KO = ['도', '레', '미', '파', '솔', '라', '시'], PC = [0, 2, 4, 5, 7, 9, 11];
   let w = 0, html = '';
@@ -267,7 +297,7 @@ function render() {
 document.addEventListener('click', (e) => {
   const s = e.target.closest('[data-step]'); if (s) { index = (index + +s.dataset.step + PROG.length) % PROG.length; render(); }
   const c = e.target.closest('#tray .chip'); if (c) { index = +c.dataset.i; render(); }
-  const v = e.target.closest('.pick-draft button'); if (v) { variant = v.dataset.v; history.replaceState(null, '', '#v=' + variant); render(); }
+  const v = e.target.closest('.pick-draft button'); if (v) { variant = v.dataset.v; history.replaceState(null, '', '#v=' + variant + (TENSION ? '&tension' : '')); render(); }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') { index = (index + 1) % PROG.length; render(); }

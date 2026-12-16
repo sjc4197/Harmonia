@@ -13,7 +13,7 @@
     '1': [1, 0, '근음'], '2': [2, 2, '장2도'], 'b3': [3, 3, '단3도'], '3': [3, 4, '장3도'],
     '4': [4, 5, '완전4도'], 'b5': [5, 6, '감5도'], '5': [5, 7, '완전5도'], '#5': [5, 8, '증5도'],
     '6': [6, 9, '장6도'], 'bb7': [7, 9, '감7도'], 'b7': [7, 10, '단7도'], '7': [7, 11, '장7도'],
-    '9': [9, 14, '장9도'],
+    '9': [9, 14, '장9도'], 'b9': [9, 13, '단9도'], '13': [13, 21, '장13도'],
   };
   const GAP = { 1: '단2도', 2: '장2도', 3: '단3도', 4: '장3도', 5: '완전4도', 6: '증4도', 7: '완전5도' };
 
@@ -34,6 +34,12 @@
     { id: 'mM7', sym: 'mM7', lab: 'mM7', ko: '마이너 메이저 세븐', iv: ['1', 'b3', '5', '7'], desc: '마이너 코드에 장7도를 더한 소리.' },
     { id: 'add9', sym: 'add9', lab: 'add9', ko: '애드 나인', iv: ['1', '3', '5', '9'], desc: '메이저 코드에 9도를 더한 맑은 소리.' },
     { id: '9', sym: '9', lab: '9', ko: '나인', iv: ['1', '3', '5', 'b7', '9'], desc: '세븐 코드에 9도를 더한 풍성한 소리.' },
+    { id: '7sus4', sym: '7sus4', lab: '7sus4', ko: '세븐 서스 포', iv: ['1', '4', '5', 'b7'], desc: '세븐 코드의 3도를 완전4도로 바꾼 소리.', hidden: true },
+    { id: '69', sym: '6(9)', lab: '6(9)', ko: '식스 나인', iv: ['1', '3', '5', '6', '9'], desc: '식스 코드에 9도를 더한 소리.', hidden: true },
+    { id: 'm9', sym: 'm9', lab: 'm9', ko: '마이너 나인', iv: ['1', 'b3', '5', 'b7', '9'], desc: '마이너 세븐에 9도를 더한 소리.', hidden: true },
+    { id: 'maj9', sym: 'maj9', lab: 'maj9', ko: '메이저 나인', iv: ['1', '3', '5', '7', '9'], desc: '메이저 세븐에 9도를 더한 소리.', hidden: true },
+    { id: '7b9', sym: '7(♭9)', lab: '7(♭9)', ko: '세븐 플랫 나인', iv: ['1', '3', '5', 'b7', 'b9'], desc: '세븐 코드에 반음 내린 9도를 더한 소리.', hidden: true },
+    { id: '13', sym: '13', lab: '13', ko: '서틴', iv: ['1', '3', '5', 'b7', '9', '13'], desc: '나인 코드에 13도를 더한 소리.', hidden: true },
   ];
   const INV_KO = ['기본 자리', '1전위', '2전위', '3전위', '4전위'];
 
@@ -184,7 +190,7 @@
       el.addEventListener('click', e => { const b = e.target.closest('.root-btn'); if (b) H.set({ root: b.dataset.root }); });
     });
     slot('types').forEach(el => {
-      el.innerHTML = TYPES.map(t =>
+      el.innerHTML = TYPES.filter(t => !t.hidden).map(t =>
         '<button type="button" class="type-btn" data-type="' + t.id + '"><span class="t-sym">' + A(t.lab) +
         '</span><span class="t-ko">' + t.ko + '</span></button>').join('');
       el.addEventListener('click', e => { const b = e.target.closest('.type-btn'); if (b) H.set({ type: b.dataset.type }); });
