@@ -6,6 +6,7 @@ import LearnPage from './features/learn/LearnPage'
 import ProgressionPage from './features/progression/ProgressionPage'
 import QuizPage from './features/quiz/QuizPage'
 import SongPage from './features/song/SongPage'
+import ImprovPage from './features/improv/ImprovPage'
 import { useHashRoute } from './lib/useHashRoute'
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
       {route === 'learn' && <LearnPage />}
       {route === 'progression' && <ProgressionPage />}
       {route === 'song' && <SongPage />}
+      {route === 'improv' && <ImprovPage />}
       {route === 'quiz' && <QuizPage />}
     </>
   )

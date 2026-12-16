@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { noteOn, onNote } from '../input/noteBus'
 import { restartClass } from '../lib/useRestartClass'
 import { useSettings } from '../store/settings'
@@ -25,6 +25,10 @@ interface Props {
   canShift?: [down: boolean, up: boolean]
   /** 틀린 건반을 잠깐 붉게 (연습용). n 이 바뀔 때마다 다시 깜빡인다. */
   miss?: { midi: number; n: number } | null
+  /** 건반마다 덧붙일 클래스와 이름 (즉흥연주의 역할 색). 없으면 지금과 같다 */
+  keyInfo?: ReadonlyMap<number, { cls: string; en?: string; ko?: string }>
+  /** 무대 위에 겹쳐 놓을 것 (범례 등) */
+  overlay?: ReactNode
 }
 
 const OCTAVES = 3
@@ -46,7 +50,7 @@ function layout(low: number): KeyInfo[] {
 }
 
 /** 무대 위의 3D 건반. 표시된 음의 건반이 빛나고 그 끝에서 빛기둥이 솟는다. */
-export function Stage({ baseOctave, marks, animKey, onPress, onOctave, canShift, miss }: Props) {
+export function Stage({ baseOctave, marks, animKey, onPress, onOctave, canShift, miss, keyInfo, overlay }: Props) {
   const low = 12 * (baseOctave + 1)
   const keys = useMemo(() => layout(low), [low])
   const keyLabels = useSettings((s) => s.keyLabels)
@@ -70,6 +74,7 @@ export function Stage({ baseOctave, marks, animKey, onPress, onOctave, canShift,
 
   return (
     <div className="stage">
+      {overlay}
       {onOctave && (
         <div className="octave">
           <button type="button" aria-label="한 옥타브 아래로" disabled={!canShift?.[0]} onClick={() => onOctave(-1)}>
@@ -103,12 +108,13 @@ export function Stage({ baseOctave, marks, animKey, onPress, onOctave, canShift,
           {keys.map((k) => {
             const mark = byMidi.get(k.midi)
             const letter = whiteKeyLetter(k.midi)
-            const en = mark ? mark.en : keyLabels && letter ? letter + (letter === 'C' ? midiOctave(k.midi) : '') : ''
-            const ko = mark ? mark.ko : keyLabels && letter ? letterSolfege(letter) : ''
+            const info = keyInfo?.get(k.midi)
+            const en = mark ? mark.en : info?.en ?? (keyLabels && letter ? letter + (letter === 'C' ? midiOctave(k.midi) : '') : '')
+            const ko = mark ? mark.ko : info?.ko ?? (keyLabels && letter ? letterSolfege(letter) : '')
             return (
               <button
                 key={k.midi} type="button" tabIndex={-1} data-midi={k.midi}
-                className={`key ${k.black ? 'black' : 'white'}${mark ? ` on ${mark.kind}` : ''}`}
+                className={`key ${k.black ? 'black' : 'white'}${info ? ` ${info.cls}` : ''}${mark ? ` on ${mark.kind}` : ''}`}
                 style={{ '--i': k.i } as CSSProperties}
                 aria-label={mark ? `${mark.en} ${mark.ko}` : en || undefined}
                 ref={(el) => { if (el) keyEls.current.set(k.midi, el); else keyEls.current.delete(k.midi) }}

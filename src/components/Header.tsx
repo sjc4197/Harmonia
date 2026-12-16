@@ -11,6 +11,7 @@ const NAV: { route: Route; href: string; label: string }[] = [
   { route: 'learn', href: '#/', label: '코드 학습' },
   { route: 'progression', href: '#/progression', label: '코드 진행' },
   { route: 'song', href: '#/song', label: '노래' },
+  { route: 'improv', href: '#/improv', label: '즉흥연주' },
   { route: 'quiz', href: '#/quiz', label: '연습' },
 ]
 

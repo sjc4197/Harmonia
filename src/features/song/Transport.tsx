@@ -23,10 +23,12 @@ interface Props {
   onBpm?: (bpm: number) => void
   /** 재생을 막는다 (타이밍을 찍는 동안) */
   locked?: boolean
+  /** 반복 재생 선택 (즉흥연주) */
+  loop?: { value: string; options: readonly { id: string; label: string }[]; onChange: (id: string) => void }
 }
 
 /** 재생, 위치, 메트로놈·반주·보이싱 설정이 모인 줄 */
-export function Transport({ pos, totalBars, beatsPerBar, kind = 'bars', actions, transpose, onTranspose, showRows, bpm, onBpm, locked }: Props) {
+export function Transport({ pos, totalBars, beatsPerBar, kind = 'bars', actions, transpose, onTranspose, showRows, bpm, onBpm, locked, loop }: Props) {
   const options = useSongs((s) => s.options)
   const setOption = useSongs((s) => s.setOption)
   const empty = totalBars === 0
@@ -58,6 +60,14 @@ export function Transport({ pos, totalBars, beatsPerBar, kind = 'bars', actions,
             <button type="button" aria-label="빠르게" disabled={bpm >= MAX_BPM} onClick={() => onBpm(Math.min(MAX_BPM, bpm + 5))}>+</button>
           </span>
         </span>
+      )}
+      {loop && (
+        <label className="field">
+          반복
+          <select className="select" value={loop.value} onChange={(e) => loop.onChange(e.target.value)}>
+            {loop.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </label>
       )}
       <span className="sep" />
       {bars && <button className="tog" type="button" aria-pressed={options.metronome} onClick={() => setOption('metronome', !options.metronome)}>메트로놈</button>}
