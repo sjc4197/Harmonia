@@ -79,7 +79,11 @@
   .root-btn:active { transform: translateY(2px); }
   .root-btn[aria-pressed="true"] { background: linear-gradient(#b9ffe2, var(--color-mint)); color: #03170e; box-shadow: 0 0 18px rgba(79,245,173,.65); }
 
-  .types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; min-height: 0; }
+  .types { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 4px; flex: 1; min-height: 0; }
+  .panel h2 .type-tabs { padding: 2px; font: 500 11.5px/1 var(--font-sans); letter-spacing: 0; margin-top: -4px; margin-bottom: -4px; }
+  .type-tabs button { padding: 4px 9px; font-size: 11.5px; }
+  .type-tabs small { font: 600 11px/1 var(--font-disp); color: var(--color-mint); }
+  .type-btn .t-ko { overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 2px; }
   .type-btn { background: #1a1d20; border: 1px solid #111; border-top-color: var(--color-line); border-radius: 4px; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; overflow: hidden; transition: background .15s; }
   .type-btn .t-sym { font: 600 14.5px/1 var(--font-disp); white-space: nowrap; }
   .type-btn .t-ko { font-size: 10px; line-height: 1.1; color: var(--color-dim); white-space: nowrap; }
@@ -205,7 +209,7 @@
   .key.down.black { transform: translateZ(12px) rotateX(-6deg); filter: brightness(1.4); }
 
   .beams { position: absolute; left: 0; right: 0; bottom: 100%; height: 300px; transform-origin: 50% 100%; transform: rotateX(-57deg); pointer-events: none; }
-  .beam { position: absolute; bottom: 0; height: 100%; --hgt: calc(26% + var(--n) * 9%); }
+  .beam { position: absolute; bottom: 0; height: 100%; --hgt: calc(26% + var(--n) * min(9%, 30% / var(--span, 1))); }
   .ray { position: absolute; left: 6%; right: 6%; bottom: 0; height: var(--hgt); transform-origin: 50% 100%; background: linear-gradient(to top, rgba(79,245,173,.95), rgba(79,245,173,.35) 45%, rgba(79,245,173,0)); filter: blur(3px); animation: grow .8s cubic-bezier(.2,.9,.2,1) both, flick 3.4s ease-in-out infinite; animation-delay: calc(var(--n) * 90ms), calc(var(--n) * -.7s); }
   .ray::after { content: ''; position: absolute; left: 42%; right: 42%; top: 0; bottom: 0; background: linear-gradient(to top, #fff, rgba(255,255,255,0) 80%); }
   .beam.hit .ray { animation: grow .8s both, blast .6s ease-out; }
@@ -478,7 +482,7 @@
   .stage { perspective: 900px; }
   .rig { left: 1%; right: 1%; height: 230px; bottom: 16px; }
   .beams { height: 200px; }
-  .beam { --hgt: calc(30% + var(--n) * 14%); }
+  .beam { --hgt: calc(30% + var(--n) * min(14%, 42% / var(--span, 1))); }
   .tag { padding-bottom: 3px; }
   .tag b { font-size: 19px; }
   .tag i { font-size: 11.5px; }

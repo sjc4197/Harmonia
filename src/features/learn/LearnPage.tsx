@@ -44,8 +44,7 @@ export default function LearnPage() {
         <section className="panel">
           <h2>루트</h2>
           <RootPad value={learn.chord.root} onPick={pickRoot} />
-          <h2>코드 유형</h2>
-          <TypeGrid selected={[learn.chord.type]} onPick={pickType} />
+          <TypeGrid title="코드 유형" selected={[learn.chord.type]} onPick={pickType} />
         </section>
 
         <section className="panel">

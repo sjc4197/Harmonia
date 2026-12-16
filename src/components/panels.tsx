@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { describe, formula, type Strip } from '../features/chordView'
 import { onChord, onNote } from '../input/noteBus'
 import { restartClass } from '../lib/useRestartClass'
@@ -33,16 +33,39 @@ export function RootPad({ value, onPick }: { value: string; onPick: (root: strin
 
 /* ---------- 코드 유형 ---------- */
 
-export function TypeGrid({ selected, onPick }: { selected: readonly ChordTypeId[]; onPick: (type: ChordTypeId) => void }) {
+const GROUPS = [
+  { id: 'basic', label: '기본 코드' },
+  { id: 'tension', label: '텐션 코드' },
+] as const
+
+/** 코드 유형 고르기. 제목 줄 오른쪽에 기본 / 텐션 묶음 탭이 붙는다 */
+export function TypeGrid({ title, selected, onPick }: { title: string; selected: readonly ChordTypeId[]; onPick: (type: ChordTypeId) => void }) {
+  const groupOf = (id: ChordTypeId) => ((CHORD_TYPES.find((t) => t.id === id) as { group?: string } | undefined)?.group === 'tension' ? 'tension' : 'basic')
+  const [group, setGroup] = useState<'basic' | 'tension'>(() => (selected.length === 1 ? groupOf(selected[0]) : 'basic'))
+  // 다른 곳에서 텐션 코드가 골라지면(코드 이름으로 바로 열기 등) 그 묶음을 보여 준다
+  useEffect(() => { if (selected.length === 1) setGroup(groupOf(selected[0])) }, [selected.length === 1 ? selected[0] : '']) // eslint-disable-line react-hooks/exhaustive-deps
+  const count = (g: string) => selected.filter((id) => groupOf(id) === g).length
   return (
-    <div className="types">
-      {CHORD_TYPES.map((t) => (
+    <>
+    <h2>
+      {title}
+      <span className="seg type-tabs side" role="tablist" aria-label="코드 유형 묶음">
+        {GROUPS.map((g) => (
+          <button key={g.id} type="button" role="tab" aria-selected={group === g.id} aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>
+            {g.label}{selected.length > 1 && <small> {count(g.id)}</small>}
+          </button>
+        ))}
+      </span>
+    </h2>
+    <div className="types" role="tabpanel">
+      {CHORD_TYPES.filter((t) => groupOf(t.id) === group).map((t) => (
         <button key={t.id} type="button" className="type-btn" aria-pressed={selected.includes(t.id)} onClick={() => onPick(t.id)}>
           <span className="t-sym"><Acc text={t.label} /></span>
           <span className="t-ko">{t.ko}</span>
         </button>
       ))}
     </div>
+    </>
   )
 }
 

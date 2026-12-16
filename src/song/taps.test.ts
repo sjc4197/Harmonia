@@ -19,8 +19,10 @@ describe('너그러운 코드 읽기', () => {
   it('괄호 표기', () => {
     expect(parseChordLenient('Bm7(♭5)')).toMatchObject({ simplified: false })
     expect(chordName(parseChordLenient('Bm7(-5)')!.chord)).toBe('Bm7♭5')
-    expect(parseChordLenient('C7(9)')).toMatchObject({ simplified: true })
-    expect(chordName(parseChordLenient('Am7(11)')!.chord)).toBe('Am7')
+    expect(parseChordLenient('Cmaj7(#11)')).toMatchObject({ simplified: true })
+    expect(chordName(parseChordLenient('Cmaj7(#11)')!.chord)).toBe('Cmaj7')
+    expect(chordName(parseChordLenient('G7(b9,13)')!.chord)).toBe('G7')
+    expect(parseChordLenient('C7(9)')).toMatchObject({ simplified: false })
     expect(parseChordLenient('Cm(maj7)')).toMatchObject({ simplified: false })
     expect(parseChordLenient('Hello')).toBeNull()
   })
@@ -28,7 +30,7 @@ describe('너그러운 코드 읽기', () => {
     for (const root of ROOTS) for (const t of CHORD_TYPES) {
       const c = { root, type: t.id }
       expect(parseChordSymbol(chordToken(c))).toEqual(c)
-      expect(chordToken(c)).toMatch(/^[A-G][#b]?[A-Za-z0-9#]*$/)
+      expect(chordToken(c)).toMatch(/^[A-G][#b]?[A-Za-z0-9#()]*$/)
     }
     expect(chordToken(parseChordSymbol('F#m7b5/C#')!)).toBe('F#m7b5/C#')
   })
@@ -93,10 +95,10 @@ F G Em Am
     expect(s.lines.map((l) => l.chords)).toEqual(['C G', 'Am'])
   })
   it('텐션은 빼고 읽고, 모르는 표기는 알려 준다', () => {
-    const s = parseChordSheet('C7(9)  Am7(11)  G7sus4\n가사')
-    expect(s.simplified).toEqual(['C7(9)', 'Am7(11)'])
-    expect(s.unknown).toEqual(['G7sus4'])
-    expect(s.lines[0].chords).toBe('C7 Am7 G7sus4')
+    const s = parseChordSheet('Cmaj7(#11)  Am7(11)  G7sus4  Cmaj13\n가사')
+    expect(s.simplified).toEqual(['Cmaj7(#11)'])
+    expect(s.unknown).toEqual(['Cmaj13'])
+    expect(s.lines[0].chords).toBe('Cmaj7 Am7(11) G7sus4 Cmaj13')
   })
   it('코드가 하나도 없으면 가사만', () => {
     const s = parseChordSheet('一行目\n\n二行目')

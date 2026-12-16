@@ -26,6 +26,11 @@ export const INTERVALS = {
   b7: def(7, 10, '♭7', '단7도'),
   '7': def(7, 11, '7', '장7도'),
   '9': def(9, 14, '9', '장9도'),
+  b9: def(9, 13, '♭9', '단9도'),
+  '#9': def(9, 15, '♯9', '증9도'),
+  '11': def(11, 17, '11', '완전11도'),
+  '13': def(13, 21, '13', '장13도'),
+  b13: def(13, 20, '♭13', '단13도'),
 } as const satisfies Record<string, Interval>
 
 export type IntervalId = keyof typeof INTERVALS
@@ -40,6 +45,7 @@ export function transpose(from: PitchName, interval: Interval): PitchName {
 
 const GAP_KO: Record<number, string> = {
   1: '단2도', 2: '장2도', 3: '단3도', 4: '장3도', 5: '완전4도', 6: '증4도', 7: '완전5도',
+  8: '단6도', 9: '장6도', 10: '단7도', 11: '장7도',
 }
 
 /** 이웃한 두 구성음 사이 간격의 이름 */

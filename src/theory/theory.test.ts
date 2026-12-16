@@ -184,3 +184,50 @@ describe('코드 기호 읽기', () => {
     }
   })
 })
+
+describe('텐션 코드', () => {
+  it.each([
+    ['G7sus4', 'G C D F'],
+    ['Amadd9', 'A C E B'],
+    ['C6(9)', 'C E G A D'],
+    ['Cm9', 'C E♭ G B♭ D'],
+    ['Cmaj9', 'C E G B D'],
+    ['Am7(11)', 'A C E G D'],
+    ['Am11', 'A C E G B D'],
+    ['C11', 'C E G B♭ D F'],
+    ['G7(♭9)', 'G B D F A♭'],
+    ['G7(♯9)', 'G B D F A♯'],
+    ['C7(13)', 'C E G B♭ A'],
+    ['C13', 'C E G B♭ D A'],
+    ['C7(♭13)', 'C E G B♭ A♭'],
+    ['Caug7', 'C E G♯ B♭'],
+    ['E♭7(♭9)', 'E♭ G B♭ D♭ F♭'],
+  ])('%s = %s', (symbol, notes) => {
+    expect(spell(symbol)).toBe(notes)
+  })
+
+  it.each([
+    ['G7sus4', '7sus4'], ['G7sus', '7sus4'],
+    ['Am(add9)', 'madd9'], ['Am(9)', 'madd9'],
+    ['C6/9', '69'], ['C69', '69'], ['C6(9)', '69'],
+    ['Cm7(9)', 'm9'], ['CM7(9)', 'maj9'], ['Cmaj7(9)', 'maj9'], ['CM9', 'maj9'],
+    ['Am7(11)', 'm7add11'], ['Am7(9,11)', 'm11'],
+    ['G7(9)', '9'], ['G7(b9)', '7b9'], ['G7(-9)', '7b9'], ['G7(#9)', '7s9'], ['G7(+9)', '7s9'],
+    ['C7(13)', '7add13'], ['C7(9,13)', '13'], ['C7(b13)', '7b13'],
+    ['C7(#5)', 'aug7'], ['C+7', 'aug7'], ['C(9)', 'add9'],
+  ])('%s', (text, type) => {
+    expect(parseChordSymbol(text)?.type).toBe(type)
+  })
+
+  it('6/9 는 슬래시 코드로 읽지 않는다', () => {
+    expect(parseChordSymbol('C6/9')?.bass).toBeUndefined()
+    expect(chordName(parseChordSymbol('C6/9')!)).toBe('C6(9)')
+  })
+
+  it('텐션 코드도 다시 읽으면 같은 코드', () => {
+    for (const root of ROOTS) for (const t of CHORD_TYPES) {
+      const c: Chord = { root, type: t.id }
+      expect(parseChordSymbol(chordName(c))).toEqual(c)
+    }
+  })
+})

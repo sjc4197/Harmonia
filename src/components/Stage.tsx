@@ -83,7 +83,7 @@ export function Stage({ baseOctave, marks, animKey, onPress, onOctave, canShift,
         </div>
       )}
       <div className="rig">
-        <div className="beams" aria-hidden="true">
+        <div className="beams" aria-hidden="true" style={{ '--span': Math.max(1, marks.length - 1) } as CSSProperties}>
           {marks.map((m) => {
             const k = keys.find((x) => x.midi === m.midi)
             if (!k) return null

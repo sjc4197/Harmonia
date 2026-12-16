@@ -79,6 +79,8 @@ type Quality = 'maj' | 'min' | 'dim' | 'any'
 const QUALITY: Record<ChordTypeId, Quality> = {
   M: 'maj', m: 'min', dim: 'dim', aug: 'any', '7': 'maj', maj7: 'maj', m7: 'min', sus4: 'any', sus2: 'any',
   '6': 'maj', m6: 'min', dim7: 'dim', m7b5: 'dim', mM7: 'min', add9: 'maj', '9': 'maj',
+  '7sus4': 'any', madd9: 'min', '69': 'maj', m9: 'min', maj9: 'maj', m7add11: 'min', m11: 'min', '11': 'maj',
+  '7b9': 'maj', '7s9': 'maj', '7add13': 'maj', '13': 'maj', '7b13': 'maj', aug7: 'any',
 }
 
 /** 장조의 1~7도 코드: [근음까지 반음 수, 성격] */

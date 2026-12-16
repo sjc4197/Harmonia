@@ -3,9 +3,11 @@ import { parsePitchName, pitchNameKey } from './note'
 
 const SUFFIX = new Map<string, ChordTypeId>()
 for (const t of CHORD_TYPES) {
-  SUFFIX.set(t.symbol, t.id)
-  SUFFIX.set(t.id, t.id)
-  for (const a of t.aliases) SUFFIX.set(a, t.id)
+  for (const key of [t.symbol, t.id, ...t.aliases]) {
+    SUFFIX.set(key, t.id)
+    // 변화표를 ASCII 로 적어도 받는다: 7(♭9) = 7(b9)
+    SUFFIX.set(key.replace(/♭/g, 'b').replace(/♯/g, '#'), t.id)
+  }
 }
 
 // 'M7' 과 'm7' 처럼 대소문자가 뜻을 가르는 표기가 있으므로,
@@ -27,7 +29,8 @@ function readPitch(text: string) {
 export function normalizeChordText(text: string): string {
   const s = text.trim().replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0)).replace(/\s+/g, '')
   const on = /^(.+?)on([A-Ga-g][#♯b♭]?)$/u.exec(s)
-  return on ? `${on[1]}/${on[2]}` : s
+  // 6/9 는 슬래시 코드가 아니라 식스 나인
+  return (on ? `${on[1]}/${on[2]}` : s).replace(/6\/9/, '6(9)')
 }
 
 /** 'F#m7', 'Bbmaj7', 'C/E', 'ConE' 같은 코드 기호를 읽는다. 읽을 수 없으면 null. */

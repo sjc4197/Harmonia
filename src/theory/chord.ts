@@ -12,6 +12,8 @@ export interface ChordType {
   desc: string
   /** 입력할 때 받아 주는 다른 표기 */
   aliases: readonly string[]
+  /** 고르는 화면에서 묶는 갈래 (없으면 기본) */
+  group?: 'tension'
 }
 
 /** 코드 유형은 음정의 묶음으로만 정의한다. 구성음은 여기서 계산해 낸다. */
@@ -44,10 +46,40 @@ export const CHORD_TYPES = [
     desc: '마이너 세븐에서 5도를 반음 내린 소리.' },
   { id: 'mM7', symbol: 'mM7', label: 'mM7', ko: '마이너 메이저 세븐', intervals: ['1', 'b3', '5', '7'], aliases: ['mmaj7', 'mMaj7', 'm(maj7)', 'minmaj7', '-M7'],
     desc: '마이너 코드에 장7도를 더한 소리.' },
-  { id: 'add9', symbol: 'add9', label: 'add9', ko: '애드 나인', intervals: ['1', '3', '5', '9'], aliases: ['add2', '(add9)'],
+  { id: 'add9', symbol: 'add9', label: 'add9', ko: '애드 나인', intervals: ['1', '3', '5', '9'], aliases: ['add2', '(add9)', '(9)'],
     desc: '메이저 코드에 9도를 더한 맑은 소리.' },
-  { id: '9', symbol: '9', label: '9', ko: '나인', intervals: ['1', '3', '5', 'b7', '9'], aliases: ['dom9'],
+  { id: '9', symbol: '9', label: '9', ko: '나인', intervals: ['1', '3', '5', 'b7', '9'], aliases: ['dom9', '7(9)'],
     desc: '세븐 코드에 9도를 더한 풍성한 소리.' },
+
+  /* ---------- 텐션 코드 ---------- */
+  { id: '7sus4', symbol: '7sus4', label: '7sus4', ko: '세븐 서스 포', intervals: ['1', '4', '5', 'b7'], aliases: ['7sus', 'sus47'], group: 'tension',
+    desc: '세븐 코드의 3도를 완전4도로 바꾼 소리. 보통 세븐 코드로 풀려 갑니다.' },
+  { id: 'madd9', symbol: 'madd9', label: 'madd9', ko: '마이너 애드 나인', intervals: ['1', 'b3', '5', '9'], aliases: ['m(add9)', 'm(9)', 'madd2', 'minadd9'], group: 'tension',
+    desc: '마이너 코드에 9도를 더한 애틋한 소리.' },
+  { id: '69', symbol: '6(9)', label: '6(9)', ko: '식스 나인', intervals: ['1', '3', '5', '6', '9'], aliases: ['69', '6add9'], group: 'tension',
+    desc: '식스 코드에 9도를 더한 부드럽고 열린 소리.' },
+  { id: 'm9', symbol: 'm9', label: 'm9', ko: '마이너 나인', intervals: ['1', 'b3', '5', 'b7', '9'], aliases: ['m7(9)', 'min9', '-9'], group: 'tension',
+    desc: '마이너 세븐에 9도를 더한 세련된 소리.' },
+  { id: 'maj9', symbol: 'maj9', label: 'maj9', ko: '메이저 나인', intervals: ['1', '3', '5', '7', '9'], aliases: ['M9', 'maj7(9)', 'M7(9)', 'Δ9', '△9'], group: 'tension',
+    desc: '메이저 세븐에 9도를 더한 맑고 넓은 소리.' },
+  { id: 'm7add11', symbol: 'm7(11)', label: 'm7(11)', ko: '마이너 세븐 일레븐', intervals: ['1', 'b3', '5', 'b7', '11'], aliases: ['m7add11'], group: 'tension',
+    desc: '마이너 세븐에 11도를 더한 소리.' },
+  { id: 'm11', symbol: 'm11', label: 'm11', ko: '마이너 일레븐', intervals: ['1', 'b3', '5', 'b7', '9', '11'], aliases: ['m7(9,11)', 'min11', '-11'], group: 'tension',
+    desc: '마이너 나인에 11도까지 더한 소리.' },
+  { id: '11', symbol: '11', label: '11', ko: '일레븐', intervals: ['1', '3', '5', 'b7', '9', '11'], aliases: ['7(9,11)', 'dom11'], group: 'tension',
+    desc: '나인 코드에 11도를 더한 소리.' },
+  { id: '7b9', symbol: '7(♭9)', label: '7(♭9)', ko: '세븐 플랫 나인', intervals: ['1', '3', '5', 'b7', 'b9'], aliases: ['7b9', '7(-9)', '7-9'], group: 'tension',
+    desc: '세븐 코드에 반음 내린 9도를 더한, 긴장이 강한 소리.' },
+  { id: '7s9', symbol: '7(♯9)', label: '7(♯9)', ko: '세븐 샵 나인', intervals: ['1', '3', '5', 'b7', '#9'], aliases: ['7#9', '7(+9)', '7+9'], group: 'tension',
+    desc: '세븐 코드에 반음 올린 9도를 더한 거친 소리.' },
+  { id: '7add13', symbol: '7(13)', label: '7(13)', ko: '세븐 서틴', intervals: ['1', '3', '5', 'b7', '13'], aliases: ['7add13'], group: 'tension',
+    desc: '세븐 코드에 13도를 더한 소리.' },
+  { id: '13', symbol: '13', label: '13', ko: '서틴', intervals: ['1', '3', '5', 'b7', '9', '13'], aliases: ['7(9,13)', 'dom13'], group: 'tension',
+    desc: '나인 코드에 13도를 더한 풍성한 소리.' },
+  { id: '7b13', symbol: '7(♭13)', label: '7(♭13)', ko: '세븐 플랫 서틴', intervals: ['1', '3', '5', 'b7', 'b13'], aliases: ['7b13', '7(-13)'], group: 'tension',
+    desc: '세븐 코드에 반음 내린 13도를 더한 소리.' },
+  { id: 'aug7', symbol: 'aug7', label: 'aug7', ko: '어그먼트 세븐', intervals: ['1', '3', '#5', 'b7'], aliases: ['7(#5)', '7#5', '7+5', '7(+5)', '+7'], group: 'tension',
+    desc: '어그먼트 코드에 단7도를 더한 소리.' },
 ] as const satisfies readonly ChordType[]
 
 export type ChordTypeId = (typeof CHORD_TYPES)[number]['id']

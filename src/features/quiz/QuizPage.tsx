@@ -74,8 +74,7 @@ export default function QuizPage() {
     <>
       <main className="main">
         <section className="panel">
-          <h2>출제할 코드 유형 <span className="side">{quiz.types.length}개 선택</span></h2>
-          <TypeGrid selected={quiz.types} onPick={quiz.toggleType} />
+          <TypeGrid title="출제할 코드 유형" selected={quiz.types} onPick={quiz.toggleType} />
         </section>
 
         <section className="panel">
