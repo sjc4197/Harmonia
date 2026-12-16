@@ -24,11 +24,11 @@ export interface Strip {
 }
 
 /** 구성음 패널에 보여 줄 줄: 베이스음(있으면) → 근음 → 나머지 */
-export function noteStrips(chord: Chord, voiced: VoicedNote[]): Strip[] {
+export function noteStrips(chord: Chord, voiced: VoicedNote[], bassLabel = '베이스'): Strip[] {
   const strips: Strip[] = []
   const bass = voiced.find((n) => n.isBass)
   if (bass) {
-    strips.push({ key: 'bass', deg: '/', en: formatPitchName(bass.name), ko: solfege(bass.name), iv: '베이스', kind: 'bass', midi: bass.midi })
+    strips.push({ key: 'bass', deg: '/', en: formatPitchName(bass.name), ko: solfege(bass.name), iv: bassLabel, kind: 'bass', midi: bass.midi })
   }
   for (const tone of chordTones(chord)) {
     strips.push({

@@ -1,0 +1,68 @@
+import { player } from '../../song/player'
+import { MAX_TRANSPOSE } from '../../song/model'
+import { PATTERNS, type PatternId } from '../../song/patterns'
+import { useSongs } from '../../store/songs'
+import type { PlayPosition } from './usePosition'
+
+interface Props {
+  pos: PlayPosition
+  totalBars: number
+  beatsPerBar: number
+  /** 키 올리기·내리기 (없으면 그 조절은 숨긴다) */
+  transpose?: number
+  onTranspose?: (n: number) => void
+  /** 줄 수 선택을 보일지 (가사 악보가 있는 화면에서만) */
+  showRows?: boolean
+}
+
+/** 재생, 위치, 메트로놈·반주·보이싱 설정이 모인 줄 */
+export function Transport({ pos, totalBars, beatsPerBar, transpose, onTranspose, showRows }: Props) {
+  const options = useSongs((s) => s.options)
+  const setOption = useSongs((s) => s.setOption)
+  const empty = totalBars === 0
+  return (
+    <section className="transport" aria-label="재생">
+      <button className="btn go playbtn" type="button" disabled={empty} onClick={() => player.toggle()}>
+        {pos.playing ? '일시정지' : '재생'}
+      </button>
+      <button className="btn" type="button" disabled={empty} onClick={() => player.seek(0)}>처음으로</button>
+      <span className="sep" />
+      <span className="pos">마디 <b>{empty ? '–' : pos.bar + 1}</b> / {totalBars}</span>
+      <span className="beatdots" aria-hidden="true">
+        {Array.from({ length: beatsPerBar }, (_, i) => <i key={i} className={pos.playing && i === pos.beatInBar ? 'on' : ''} />)}
+      </span>
+      <span className="sep" />
+      <button className="tog" type="button" aria-pressed={options.metronome} onClick={() => setOption('metronome', !options.metronome)}>메트로놈</button>
+      <button className="tog" type="button" aria-pressed={options.sound} onClick={() => setOption('sound', !options.sound)}>코드 소리</button>
+      <label className="field">
+        반주
+        <select className="select" value={options.pattern} onChange={(e) => setOption('pattern', e.target.value as PatternId)}>
+          {PATTERNS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+      <span className="sep" />
+      <button className="tog" type="button" aria-pressed={options.leftHand} onClick={() => setOption('leftHand', !options.leftHand)}>왼손 근음</button>
+      <button className="tog" type="button" aria-pressed={options.smooth} onClick={() => setOption('smooth', !options.smooth)}>가까운 자리로</button>
+      {onTranspose && (
+        <span className="field">
+          키
+          <span className="stepper">
+            <button type="button" aria-label="키 내리기" disabled={(transpose ?? 0) <= -MAX_TRANSPOSE} onClick={() => onTranspose((transpose ?? 0) - 1)}>−</button>
+            <b className={transpose ? 'moved' : ''}>{transpose ? (transpose > 0 ? `+${transpose}` : transpose) : '0'}</b>
+            <button type="button" aria-label="키 올리기" disabled={(transpose ?? 0) >= MAX_TRANSPOSE} onClick={() => onTranspose((transpose ?? 0) + 1)}>+</button>
+          </span>
+        </span>
+      )}
+      {showRows && (
+        <span className="field">
+          줄 수
+          <span className="seg" role="group" aria-label="한 번에 보이는 줄 수">
+            {[1, 2, 3, 4].map((n) => (
+              <button key={n} type="button" aria-pressed={options.rows === n} onClick={() => setOption('rows', n)}>{n}</button>
+            ))}
+          </span>
+        </span>
+      )}
+    </section>
+  )
+}

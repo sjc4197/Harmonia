@@ -1,4 +1,4 @@
-import { BEATS_PER_BAR, MAX_BPM, MIN_BPM, uid, type Song, type SongLine } from './model'
+import { BEATS_PER_BAR, clampTranspose, roundBpm, uid, type Song, type SongLine } from './model'
 
 /** 내보내기 파일의 모양 */
 interface SongFile {
@@ -29,10 +29,12 @@ function readSong(raw: unknown): Song | null {
   const song: Song = {
     id: uid(),
     title: str(r.title, 80) || '제목 없는 곡',
-    bpm: Number.isFinite(bpm) ? Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(bpm))) : 100,
+    bpm: Number.isFinite(bpm) ? roundBpm(bpm) : 100,
     beatsPerBar: (BEATS_PER_BAR as readonly number[]).includes(beats) ? beats : 4,
     lines: r.lines.map(readLine).filter((l): l is SongLine => l !== null).slice(0, 500),
   }
+  const transpose = clampTranspose(Number(r.transpose))
+  if (transpose) song.transpose = transpose
   const v = r.video as Record<string, unknown> | undefined
   if (v && typeof v.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v.videoId)) {
     const offset = Number(v.offset)

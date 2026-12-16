@@ -35,6 +35,28 @@ export function noteOn(midi: number, source: NoteSource = 'pointer'): void {
   noteListeners.forEach((fn) => fn({ midi, source }))
 }
 
+let generation = 0
+
+/** 예약해 둔 화면 효과를 취소한다 (재생을 멈추거나 자리를 옮길 때) */
+export function cancelScheduled(): void {
+  generation++
+}
+
+/** delay 초 뒤에 여러 음을 함께 낸다. 재생 엔진이 조금 앞서 예약할 때 쓴다. */
+export function playAt(midis: number[], delay: number, duration?: number): void {
+  const g = generation
+  midis.forEach((midi) => playNote(midi, delay, duration))
+  setTimeout(() => {
+    if (g !== generation) return
+    midis.forEach((midi) => noteListeners.forEach((fn) => fn({ midi, source: 'app' })))
+  }, delay * 1000)
+}
+
+/** 코드가 바뀌는 순간의 큰 효과(조명·로고)만 일으킨다 */
+export function flashChord(midis: number[] = []): void {
+  chordListeners.forEach((fn) => fn(midis))
+}
+
 const STRUM = 0.055
 
 /** 코드를 낮은 음부터 살짝 굴려서 재생한다. */

@@ -56,6 +56,20 @@ export function buildTimeline(lines: readonly { chords: string }[], beatsPerBar:
   return { beatsPerBar, bars, segments, totalBeats: bars.length * beatsPerBar, lineStart }
 }
 
+/** 곡에 나오는 모든 코드를 한꺼번에 바꾼다 (키 옮기기). 같은 코드는 같은 결과로 바뀐다. */
+export function mapChords(timeline: Timeline, convert: (chords: Chord[]) => Chord[]): Timeline {
+  const found = new Map<Chord, Chord>()
+  for (const bar of timeline.bars) for (const slot of bar.slots) if (slot) found.set(slot, slot)
+  const before = [...found.keys()]
+  convert(before).forEach((after, i) => found.set(before[i], after))
+  const swap = (c: Chord | null) => (c ? found.get(c) ?? c : null)
+  return {
+    ...timeline,
+    bars: timeline.bars.map((b) => ({ ...b, slots: b.slots.map(swap) })),
+    segments: timeline.segments.map((s) => ({ ...s, chord: swap(s.chord) })),
+  }
+}
+
 export interface Position {
   /** 0 ~ totalBeats 로 맞춘 박 */
   beat: number

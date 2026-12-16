@@ -5,6 +5,7 @@ import { parseSongFile, serializeSongs } from './file'
 import { pairLyrics } from './lyrics'
 import { newLine, newSong } from './model'
 import { PATTERNS, patternHits } from './patterns'
+import { buildSource } from './source'
 import { beatToVideoTime, buildTimeline, locate, nextChange, videoTimeToBeat } from './timeline'
 import { parseYouTube } from './youtube'
 
@@ -175,5 +176,33 @@ describe('곡 파일', () => {
     expect(back[0].lines).toHaveLength(1)
     expect(back[0].lines[0].chords).toBe('')
     expect(back[0].video).toBeUndefined()
+  })
+})
+
+describe('재생용으로 펼치기', () => {
+  const opts = { baseOctave: 3, smooth: false, leftHand: false, pattern: 'block' as const }
+  const lines = [{ chords: 'C | % | G . . Am' }, { chords: 'F | F' }]
+
+  it('코드가 적힌 곳마다 새 구간, 유지 표시는 앞 구간에 붙는다', () => {
+    const s = buildSource(lines, 120, 4, opts)
+    expect(s.runs.map((r) => `${chordName(r.chord)}@${r.start}+${r.beats}`)).toEqual(['C@0+8', 'G@8+3', 'Am@11+1', 'F@12+4', 'F@16+4'])
+    expect(s.runOfSegment).toEqual([0, 0, 1, 1, 1, 2, 3, 4])
+    expect(s.hits.map((h) => h.beat)).toEqual([0, 8, 11, 12, 16])
+    expect(s.hits[0].beats).toBe(8)
+  })
+
+  it('키를 옮기면 악보와 소리가 함께 옮겨진다', () => {
+    const plain = buildSource(lines, 120, 4, opts)
+    const up = buildSource(lines, 120, 4, { ...opts, transpose: 2 })
+    expect(up.runs.map((r) => chordName(r.chord))).toEqual(['D', 'A', 'Bm', 'G', 'G'])
+    expect(up.timeline.bars[2].slots.map((c) => (c ? chordName(c) : '%'))).toEqual(['A', '%', '%', 'Bm'])
+    const pcs = (s: typeof plain) => s.hits.map((h) => h.midis.map((m) => m % 12).sort((a, b) => a - b).join())
+    expect(pcs(up)).toEqual(pcs(plain).map((x) => x.split(',').map((p) => (Number(p) + 2) % 12).sort((a, b) => a - b).join()))
+  })
+
+  it('패턴에 따라 소리 수가 달라진다', () => {
+    expect(buildSource([{ chords: 'C' }], 120, 4, { ...opts, pattern: 'beat4' }).hits).toHaveLength(4)
+    expect(buildSource([{ chords: 'C' }], 120, 4, { ...opts, pattern: 'beat8' }).hits).toHaveLength(8)
+    expect(buildSource([{ chords: 'C' }], 120, 3, { ...opts, pattern: 'beat4' }).hits).toHaveLength(3)
   })
 })

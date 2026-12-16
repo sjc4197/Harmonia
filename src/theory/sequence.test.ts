@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CHORD_TYPES, PROGRESSION_PRESETS, ROOTS, chordName, parseChordList, parsePitchName, pitchClass, presetChords,
-  transposeFromC, voiceSequence, type Chord,
+  transposeBySemitones, transposeFromC, voiceSequence, type Chord,
 } from './index'
 
 const chords = (text: string) => parseChordList(text).chords
@@ -31,6 +31,36 @@ describe('조 옮기기', () => {
       expect(presetChords(preset).length).toBe(preset.inC.split(' ').length)
     }
     expect(names(presetChords(PROGRESSION_PRESETS.find((p) => p.id === 'oudou')!))).toBe('F G Em Am')
+  })
+})
+
+describe('키 올리기·내리기', () => {
+  const up = (text: string, n: number) => names(transposeBySemitones(chords(text), n))
+  it('반음 단위로 옮기고, 변화표가 적은 표기를 고른다', () => {
+    expect(up('C G Am F', 1)).toBe('D♭ A♭ B♭m G♭')
+    expect(up('C G Am F', 2)).toBe('D A Bm G')
+    expect(up('C G Am F', -1)).toBe('B F♯ G♯m E')
+    expect(up('C G Am F', 6)).toBe('F♯ C♯ D♯m B')
+    expect(up('C G Am F', -3)).toBe('A E F♯m D')
+    expect(up('E B C#m A', 1)).toBe('F C Dm B♭')
+    expect(up('Db Ab Bbm Gb', 1)).toBe('D A Bm G')
+    expect(up('C/E Dm7 G7', 4)).toBe('E/G♯ F♯m7 B7')
+    expect(up('C G Am F', 0)).toBe('C G Am F')
+  })
+  it('-6 ~ +6 어디서도 겹변화표 없이, 음높이는 정확히 그만큼', () => {
+    const base = chords('C Dm Em F G Am Bdim F#m7 Bb Eb Ab Db')
+    for (let n = -6; n <= 6; n++) {
+      transposeBySemitones(base, n).forEach((c, i) => {
+        expect((pitchClass(c.root) - pitchClass(base[i].root) + 24) % 12).toBe((n + 12) % 12)
+        expect(Math.abs(c.root.acc)).toBeLessThanOrEqual(1)
+        expect(c.type).toBe(base[i].type)
+      })
+    }
+  })
+  it('올렸다 내리면 같은 건반으로 돌아온다', () => {
+    const base = chords('C G/B Am7 Fmaj7')
+    const back = transposeBySemitones(transposeBySemitones(base, 5), -5)
+    expect(back.map((c) => pitchClass(c.root))).toEqual(base.map((c) => pitchClass(c.root)))
   })
 })
 

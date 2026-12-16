@@ -5,6 +5,7 @@ type Tone = typeof import('tone')
 
 let tone: Tone | null = null
 let sampler: import('tone').Sampler | null = null
+let click: import('tone').Synth | null = null
 let loading: Promise<void> | null = null
 let volume = 0.8
 
@@ -23,7 +24,7 @@ export function loadAudio(): Promise<void> {
           onload: () => { sampler = s; resolve() },
           onerror: reject,
         }).toDestination()
-        s.volume.value = toDb(volume)
+        T.getDestination().volume.value = toDb(volume)
       }),
   )
   return loading
@@ -44,7 +45,19 @@ export function playNote(midi: number, delay = 0, duration = 2): void {
   sampler.triggerAttackRelease(midiToFrequency(midi), duration, tone.now() + delay)
 }
 
+/** 메트로놈 소리. 마디 첫 박(accent)은 높은 음으로 낸다. */
+export function playClick(delay = 0, accent = false): void {
+  if (!tone) { void loadAudio(); return }
+  unlockAudio()
+  click ??= new tone.Synth({
+    oscillator: { type: 'triangle' },
+    envelope: { attack: 0.001, decay: 0.07, sustain: 0, release: 0.03 },
+    volume: -6,
+  }).toDestination()
+  click.triggerAttackRelease(accent ? 1760 : 1174.66, 0.05, tone.now() + delay)
+}
+
 export function setVolume(v: number): void {
   volume = v
-  if (sampler) sampler.volume.value = toDb(v)
+  if (tone) tone.getDestination().volume.value = toDb(v)
 }

@@ -25,11 +25,18 @@ export interface Song {
   beatsPerBar: number
   lines: SongLine[]
   video?: SongVideo
+  /** 키 올리기(+)·내리기(-). 반음 단위, -6 ~ +6. 적어 둔 코드는 그대로 두고 보여 줄 때만 옮긴다 */
+  transpose?: number
 }
 
 export const MIN_BPM = 30
 export const MAX_BPM = 300
 export const BEATS_PER_BAR = [3, 4, 6] as const
+export const MAX_TRANSPOSE = 6
+export const clampTranspose = (n: number) => Math.max(-MAX_TRANSPOSE, Math.min(MAX_TRANSPOSE, Math.round(n) || 0))
+
+/** 빠르기는 소수 첫째 자리까지 */
+export const roundBpm = (bpm: number) => Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(bpm * 10) / 10))
 
 export const uid = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : Math.random().toString(36).slice(2))
 
