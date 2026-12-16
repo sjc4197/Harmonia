@@ -17,6 +17,9 @@ export interface SongVideo {
   offset: number
 }
 
+/** 코드가 바뀌는 때를 정하는 방식: 마디와 빠르기 / 노래를 들으며 직접 찍은 시각 */
+export type Timing = 'bars' | 'taps'
+
 export interface Song {
   id: string
   title: string
@@ -25,6 +28,12 @@ export interface Song {
   beatsPerBar: number
   lines: SongLine[]
   video?: SongVideo
+  /** 정하지 않았으면 'bars' */
+  timing?: Timing
+  /** 직접 찍은 시각(초). 곡 전체 칸 순서대로, 아직 안 찍은 칸은 null */
+  taps?: (number | null)[]
+  /** 마지막 칸이 끝나는 시각(초) */
+  end?: number
   /** 키 올리기(+)·내리기(-). 반음 단위, -6 ~ +6. 적어 둔 코드는 그대로 두고 보여 줄 때만 옮긴다 */
   transpose?: number
 }

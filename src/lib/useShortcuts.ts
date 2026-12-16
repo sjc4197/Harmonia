@@ -5,6 +5,8 @@ interface Shortcuts {
   right?: () => void
   space?: () => void
   enter?: () => void
+  backspace?: () => void
+  escape?: () => void
 }
 
 /** 화살표·스페이스·엔터 단축키. 글자를 입력하는 중에는 끼어들지 않는다. */
@@ -21,6 +23,8 @@ export function useShortcuts(shortcuts: Shortcuts): void {
       else if (e.key === 'ArrowRight' && s.right) { e.preventDefault(); s.right() }
       else if (e.key === ' ' && s.space && !onButton) { e.preventDefault(); s.space() }
       else if (e.key === 'Enter' && s.enter && !onButton) { e.preventDefault(); s.enter() }
+      else if (e.key === 'Backspace' && s.backspace) { e.preventDefault(); s.backspace() }
+      else if (e.key === 'Escape' && s.escape) { e.preventDefault(); s.escape() }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)

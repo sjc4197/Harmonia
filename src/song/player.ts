@@ -33,6 +33,8 @@ const LOOKAHEAD = 0.14
 class Player {
   metronome = false
   sound = true
+  /** 곡 길이와 상관없이 계속 흐른다 (직접 찍는 동안) */
+  freeRun = false
 
   private source: PlayerSource | null = null
   private video: VideoClock | null = null
@@ -60,9 +62,11 @@ class Player {
 
   setSource(source: PlayerSource | null): void {
     if (!this.video && this.playing && this.source) {
-      // 빠르기가 바뀌어도 지금 자리에서 이어 간다
-      this.anchorBeat = this.beat
-      this.anchorPerf = performance.now()
+      // 곡이 바뀌어도(빠르기, 찍은 시각) 지금 자리에서 이어 간다. 지난 프레임 값이 아니라 지금 순간으로 맞춰야 시간이 새지 않는다
+      const now = performance.now()
+      this.anchorBeat += secondsToBeats((now - this.anchorPerf) / 1000, this.source.bpm)
+      this.anchorPerf = now
+      this.beat = this.anchorBeat
     }
     this.source = source
     this.resync()
@@ -83,11 +87,25 @@ class Player {
   get position(): number { return this.beat }
   get hasVideo(): boolean { return this.video !== null }
 
+  /** 지금 이 순간의 위치. 다음 화면 프레임을 기다리지 않고 계산한다 (타이밍을 찍을 때) */
+  currentBeat(): number {
+    const src = this.source
+    if (!src) return this.beat
+    const now = performance.now()
+    if (this.video) {
+      if (!this.video.playing() || this.videoSeen < 0) return secondsToBeats(this.video.time() - this.offset, src.bpm)
+      const t = this.videoTime + ((now - this.videoPerf) / 1000) * this.video.rate()
+      return secondsToBeats(t - this.offset, src.bpm)
+    }
+    if (!this.playing) return this.beat
+    return this.anchorBeat + secondsToBeats((now - this.anchorPerf) / 1000, src.bpm)
+  }
+
   play(): void {
     const src = this.source
     if (this.video) { this.video.play(); return }
-    if (!src || src.timeline.totalBeats === 0) return
-    if (this.beat >= src.timeline.totalBeats) this.beat = 0
+    if (!src || (!this.freeRun && src.timeline.totalBeats === 0)) return
+    if (!this.freeRun && this.beat >= src.timeline.totalBeats) this.beat = 0
     this.anchorBeat = this.beat
     this.anchorPerf = performance.now()
     this.playing = true
@@ -109,7 +127,7 @@ class Player {
   seek(beat: number): void {
     const src = this.source
     if (!src) return
-    const target = Math.max(0, Math.min(beat, src.timeline.totalBeats))
+    const target = this.freeRun ? Math.max(0, beat) : Math.max(0, Math.min(beat, src.timeline.totalBeats))
     if (this.video) {
       this.video.seek(this.offset + beatsToSeconds(target, src.bpm))
       this.videoSeen = -1
@@ -166,7 +184,7 @@ class Player {
       if (this.playing !== was) this.resync()
     } else if (this.playing && src) {
       this.beat = this.anchorBeat + secondsToBeats((now - this.anchorPerf) / 1000, src.bpm)
-      if (this.beat >= src.timeline.totalBeats) {
+      if (!this.freeRun && this.beat >= src.timeline.totalBeats) {
         this.beat = src.timeline.totalBeats
         this.playing = false
       }
@@ -185,7 +203,7 @@ class Player {
       const hit = src.hits[this.nextHit++]
       if (this.sound && hit.beat > this.scheduledTo) playAt(hit.midis, delay(hit.beat), Math.max(0.3, hit.beats * secondsPerBeat))
     }
-    if (this.metronome) {
+    if (this.metronome && src.timeline.kind === 'bars') {
       const per = src.timeline.beatsPerBar
       for (let b = Math.ceil(this.scheduledTo + 1e-9); b <= horizon; b++) {
         if (b < 0 || b >= src.timeline.totalBeats) continue

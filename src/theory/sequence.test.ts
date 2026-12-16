@@ -46,6 +46,10 @@ describe('키 올리기·내리기', () => {
     expect(up('Db Ab Bbm Gb', 1)).toBe('D A Bm G')
     expect(up('C/E Dm7 G7', 4)).toBe('E/G♯ F♯m7 B7')
     expect(up('C G Am F', 0)).toBe('C G Am F')
+    // 표기 수가 같으면 올릴 때 샵, 내릴 때 플랫
+    expect(up('C', 6)).toBe('F♯')
+    expect(up('C', -6)).toBe('G♭')
+    expect(up('C G/B Am7 F Dm7 G7', 6)).toBe('F♯ C♯/E♯ D♯m7 B G♯m7 C♯7')
   })
   it('-6 ~ +6 어디서도 겹변화표 없이, 음높이는 정확히 그만큼', () => {
     const base = chords('C Dm Em F G Am Bdim F#m7 Bb Eb Ab Db')

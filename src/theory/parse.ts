@@ -1,5 +1,5 @@
-import { CHORD_TYPES, type Chord, type ChordTypeId } from './chord'
-import { parsePitchName } from './note'
+import { CHORD_TYPES, chordType, type Chord, type ChordTypeId } from './chord'
+import { parsePitchName, pitchNameKey } from './note'
 
 const SUFFIX = new Map<string, ChordTypeId>()
 for (const t of CHORD_TYPES) {
@@ -23,9 +23,16 @@ function readPitch(text: string) {
   return parsePitchName(text[0].toUpperCase() + text.slice(1))
 }
 
-/** 'F#m7', 'Bbmaj7', 'C/E' 같은 코드 기호를 읽는다. 읽을 수 없으면 null. */
+/** 전각 문자와 일본식 'on' 표기(ConE = C/E)를 보통 표기로 바꾼다 */
+export function normalizeChordText(text: string): string {
+  const s = text.trim().replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0)).replace(/\s+/g, '')
+  const on = /^(.+?)on([A-Ga-g][#♯b♭]?)$/u.exec(s)
+  return on ? `${on[1]}/${on[2]}` : s
+}
+
+/** 'F#m7', 'Bbmaj7', 'C/E', 'ConE' 같은 코드 기호를 읽는다. 읽을 수 없으면 null. */
 export function parseChordSymbol(text: string): Chord | null {
-  const m = /^([A-Ga-g][#♯b♭]?)([^/]*)(?:\/([A-Ga-g][#♯b♭]?))?$/u.exec(text.trim())
+  const m = /^([A-Ga-g][#♯b♭]?)([^/]*)(?:\/([A-Ga-g][#♯b♭]?))?$/u.exec(normalizeChordText(text))
   if (!m) return null
   const root = readPitch(m[1])
   const type = typeFromSuffix(m[2].trim())
@@ -57,4 +64,29 @@ export function parseChordList(text: string): ParsedList {
     else invalid.push(token)
   }
   return { chords, invalid }
+}
+
+/**
+ * 코드 악보에서 가져온 표기를 너그럽게 읽는다.
+ * - m7(♭5), m7(-5) 는 m7♭5 로 읽는다
+ * - 그 밖의 괄호 안 텐션(C7(9), Am7(11))은 빼고 읽고, simplified 로 알린다
+ */
+export function parseChordLenient(text: string): { chord: Chord; simplified: boolean } | null {
+  const strict = parseChordSymbol(text)
+  if (strict) return { chord: strict, simplified: false }
+  const s = normalizeChordText(text).replace(/\((?:♭|b|-)5\)/g, 'b5')
+  const flat5 = parseChordSymbol(s)
+  if (flat5) return { chord: flat5, simplified: false }
+  const stripped = s.replace(/\([^)]*\)/g, '')
+  if (stripped !== s) {
+    const chord = parseChordSymbol(stripped)
+    if (chord) return { chord, simplified: true }
+  }
+  return null
+}
+
+/** 저장용 코드 표기: 다시 읽으면 같은 코드가 되는 ASCII 표기 (F#m7b5/C#) */
+export function chordToken(chord: Chord): string {
+  const symbol = chordType(chord.type).symbol.replace(/♭/g, 'b').replace(/♯/g, '#')
+  return pitchNameKey(chord.root) + symbol + (chord.bass ? `/${pitchNameKey(chord.bass)}` : '')
 }

@@ -33,6 +33,14 @@ function readSong(raw: unknown): Song | null {
     beatsPerBar: (BEATS_PER_BAR as readonly number[]).includes(beats) ? beats : 4,
     lines: r.lines.map(readLine).filter((l): l is SongLine => l !== null).slice(0, 500),
   }
+  if (r.timing === 'taps') {
+    song.timing = 'taps'
+    if (Array.isArray(r.taps)) {
+      song.taps = r.taps.slice(0, 5000).map((t) => (typeof t === 'number' && Number.isFinite(t) && t >= 0 && t < 36000 ? Math.round(t * 1000) / 1000 : null))
+    }
+    const end = Number(r.end)
+    if (Number.isFinite(end) && end > 0 && end < 36000) song.end = end
+  }
   const transpose = clampTranspose(Number(r.transpose))
   if (transpose) song.transpose = transpose
   const v = r.video as Record<string, unknown> | undefined

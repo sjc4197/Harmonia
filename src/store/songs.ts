@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { realignTaps } from '../song/cells'
 import { newLine, newSong, roundBpm, type Song, type SongLine } from '../song/model'
 import type { PatternId } from '../song/patterns'
 
@@ -34,9 +35,15 @@ interface SongsState {
   addLine: (songId: string, after?: string) => void
   appendLines: (songId: string, lines: SongLine[]) => void
   removeLine: (songId: string, lineId: string) => void
+  /** 줄과 찍은 시각을 한꺼번에 바꾼다 (칸 고치기) */
+  setContent: (songId: string, lines: SongLine[], taps?: (number | null)[]) => void
 }
 
 const mapSong = (s: SongsState, id: string, fn: (song: Song) => Song) => ({ songs: s.songs.map((x) => (x.id === id ? fn(x) : x)) })
+
+/** 줄이 바뀔 때 찍은 시각도 줄을 따라가게 한다 */
+const withLines = (song: Song, lines: SongLine[]): Song =>
+  song.taps ? { ...song, lines, taps: realignTaps(song.lines, lines, song.taps) } : { ...song, lines }
 
 export const useSongs = create<SongsState>()(
   persist(
@@ -48,6 +55,7 @@ export const useSongs = create<SongsState>()(
       createSong: () => {
         const song = newSong('새 곡')
         song.lines = [newLine()]
+        song.timing = 'taps'
         set((s) => ({ songs: [...s.songs, song], activeId: song.id }))
         return song.id
       },
@@ -60,21 +68,19 @@ export const useSongs = create<SongsState>()(
       patchSong: (id, patch) => set((s) => mapSong(s, id, (song) => ({
         ...song, ...patch, ...(patch.bpm !== undefined ? { bpm: roundBpm(patch.bpm) } : {}),
       }))),
-      patchLine: (songId, lineId, patch) => set((s) => mapSong(s, songId, (song) => ({
-        ...song, lines: song.lines.map((l) => (l.id === lineId ? { ...l, ...patch } : l)),
-      }))),
+      patchLine: (songId, lineId, patch) => set((s) => mapSong(s, songId, (song) =>
+        withLines(song, song.lines.map((l) => (l.id === lineId ? { ...l, ...patch } : l))))),
       addLine: (songId, after) => set((s) => mapSong(s, songId, (song) => {
         const at = after ? song.lines.findIndex((l) => l.id === after) + 1 : song.lines.length
-        return { ...song, lines: [...song.lines.slice(0, at), newLine(), ...song.lines.slice(at)] }
+        return withLines(song, [...song.lines.slice(0, at), newLine(), ...song.lines.slice(at)])
       })),
       appendLines: (songId, lines) => set((s) => mapSong(s, songId, (song) => {
         // 아직 아무것도 적지 않은 줄은 치우고 넣는다
         const kept = song.lines.filter((l) => l.chords.trim() || l.text.trim() || l.textKo.trim())
-        return { ...song, lines: [...kept, ...lines] }
+        return withLines(song, [...kept, ...lines])
       })),
-      removeLine: (songId, lineId) => set((s) => mapSong(s, songId, (song) => ({
-        ...song, lines: song.lines.filter((l) => l.id !== lineId),
-      }))),
+      removeLine: (songId, lineId) => set((s) => mapSong(s, songId, (song) => withLines(song, song.lines.filter((l) => l.id !== lineId)))),
+      setContent: (songId, lines, taps) => set((s) => mapSong(s, songId, (song) => (taps ? { ...song, lines, taps } : withLines(song, lines)))),
     }),
     {
       name: 'harmonia.songs.v1',

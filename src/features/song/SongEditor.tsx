@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { YouTubePlayer } from '../../components/YouTubePlayer'
 import { parseChart } from '../../song/chart'
 import { parseSongFile, serializeSongs } from '../../song/file'
-import { pairLyrics } from '../../song/lyrics'
-import { BEATS_PER_BAR, MAX_BPM, MIN_BPM, type Song } from '../../song/model'
+import { alignTaps, tokenCount } from '../../song/cells'
+import { BEATS_PER_BAR, MAX_BPM, MIN_BPM, newLine, type Song, type Timing } from '../../song/model'
+import { attachKorean, parseChordSheet } from '../../song/sheetPaste'
 import type { VideoClock } from '../../song/player'
 import { parseYouTube } from '../../song/youtube'
 import { useSongs } from '../../store/songs'
@@ -41,15 +42,29 @@ export function SongEditor({ song, onDone }: { song: Song; onDone: () => void })
             <input className="input" value={song.title} maxLength={80} onChange={(e) => store.patchSong(song.id, { title: e.target.value })} />
           </label>
           <label>
-            빠르기 (BPM)
-            <NumberField width={110} min={MIN_BPM} max={MAX_BPM} step={0.1} value={song.bpm} onCommit={(bpm) => store.patchSong(song.id, { bpm })} />
-          </label>
-          <label>
-            박자
-            <select className="select" style={{ height: 36 }} value={song.beatsPerBar} onChange={(e) => store.patchSong(song.id, { beatsPerBar: Number(e.target.value) })}>
-              {BEATS_PER_BAR.map((n) => <option key={n} value={n}>{n === 6 ? '6 / 8' : `${n} / 4`}</option>)}
+            코드가 바뀌는 때
+            <select
+              className="select" style={{ height: 36 }} value={song.timing ?? 'bars'}
+              onChange={(e) => store.patchSong(song.id, { timing: e.target.value as Timing })}
+            >
+              <option value="taps">노래 들으며 직접 찍기</option>
+              <option value="bars">마디와 빠르기</option>
             </select>
           </label>
+          {(song.timing ?? 'bars') === 'bars' && (
+            <>
+              <label>
+                빠르기 (BPM)
+                <NumberField width={110} min={MIN_BPM} max={MAX_BPM} step={0.1} value={song.bpm} onCommit={(bpm) => store.patchSong(song.id, { bpm })} />
+              </label>
+              <label>
+                박자
+                <select className="select" style={{ height: 36 }} value={song.beatsPerBar} onChange={(e) => store.patchSong(song.id, { beatsPerBar: Number(e.target.value) })}>
+                  {BEATS_PER_BAR.map((n) => <option key={n} value={n}>{n === 6 ? '6 / 8' : `${n} / 4`}</option>)}
+                </select>
+              </label>
+            </>
+          )}
           <button className="btn go" type="button" onClick={onDone}>연주 화면으로</button>
         </div>
         <div className="form-row" style={{ marginTop: 12 }}>
@@ -65,8 +80,8 @@ export function SongEditor({ song, onDone }: { song: Song; onDone: () => void })
         </div>
       </section>
 
+      <SheetPaste song={song} />
       <VideoSetup song={song} />
-      <LyricsPaste song={song} />
       <LineRows song={song} />
     </main>
   )
@@ -127,7 +142,17 @@ function VideoSetup({ song }: { song: Song }) {
         </label>
       </div>
       {bad && <p className="note-line bad" role="alert">유튜브 주소로 읽을 수 없습니다.</p>}
-      {song.video && (
+      {song.video && song.timing === 'taps' && (
+        <div className="video-setup">
+          <YouTubePlayer videoId={song.video.videoId} onClock={onClock} />
+          <ol className="steps">
+            <li>연주 화면에서 [타이밍 찍기]를 누르면 영상이 처음부터 재생됩니다.</li>
+            <li>코드가 바뀌는 순간마다 스페이스바를 누릅니다. 노래가 끝나면 한 번 더 누릅니다.</li>
+            <li>어긋난 곳은 [고치기]에서 그 칸만 다듬거나, 그 칸부터 다시 찍습니다.</li>
+          </ol>
+        </div>
+      )}
+      {song.video && song.timing !== 'taps' && (
         <div className="video-setup">
           <YouTubePlayer videoId={song.video.videoId} onClock={onClock} />
           <div>
@@ -150,37 +175,55 @@ function VideoSetup({ song }: { song: Song }) {
   )
 }
 
-/** 통째로 붙여 넣은 가사를 줄로 나눠 넣는다 */
-function LyricsPaste({ song }: { song: Song }) {
-  const [original, setOriginal] = useState('')
+/** 코드 악보(또는 가사만)를 통째로 붙여 넣어 줄로 나눈다 */
+function SheetPaste({ song }: { song: Song }) {
+  const [sheet, setSheet] = useState('')
   const [korean, setKorean] = useState('')
-  const [msg, setMsg] = useState('')
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean }[]>([])
   const add = () => {
-    const paired = pairLyrics(original, korean)
-    if (!paired.lines.length) return
-    useSongs.getState().appendLines(song.id, paired.lines)
-    const [a, b] = paired.counts
-    setMsg(a && b && a !== b
-      ? `원어 ${a}줄, 한글 ${b}줄이라 줄 수가 다릅니다. 남는 줄은 짝 없이 넣었으니 아래에서 확인해 주세요.`
-      : `${paired.lines.length}줄을 넣었습니다. 아래에서 줄마다 코드를 적어 주세요.`)
-    setOriginal(''); setKorean('')
+    const parsed = parseChordSheet(sheet)
+    const { lines, counts } = attachKorean(parsed.lines, korean)
+    if (!lines.length && !korean.trim()) return
+    const store = useSongs.getState()
+    const empty = !song.lines.some((l) => l.chords.trim() || l.text.trim() || l.textKo.trim())
+    // 한글 가사만 붙여 넣으면 줄마다 한 줄씩
+    const added = lines.length ? lines.map((l) => newLine(l)) : korean.split(/\r?\n/).map((t) => t.trim()).filter(Boolean).map((t) => newLine({ textKo: t }))
+    store.appendLines(song.id, added)
+    if (empty) {
+      // 빈 곡에 마디 구분(|)이 있는 악보를 넣으면 마디 방식으로 바꾼다
+      store.patchSong(song.id, {
+        ...(parsed.hasBars ? { timing: 'bars' as const } : {}),
+        ...(parsed.title && (song.title === '새 곡' || !song.title) ? { title: parsed.title } : {}),
+      })
+    }
+    const out: { text: string; bad?: boolean }[] = [{ text: `${added.length}줄, 코드 ${parsed.chordCount}개를 넣었습니다.` }]
+    if (parsed.simplified.length) out.push({ text: `괄호 안 텐션은 빼고 읽었습니다: ${parsed.simplified.join(', ')}` })
+    if (parsed.unknown.length) out.push({ text: `읽지 못한 코드가 있습니다: ${parsed.unknown.join(', ')}. 아래 줄에서 고쳐 주세요.`, bad: true })
+    if (korean.trim() && counts[0] !== counts[1]) out.push({ text: `가사 ${counts[0]}줄, 한글 가사 ${counts[1]}줄로 줄 수가 다릅니다. 아래에서 확인해 주세요.`, bad: true })
+    setMsg(out)
+    setSheet(''); setKorean('')
   }
   return (
     <section className="panel">
-      <h2>가사 붙여 넣기</h2>
+      <h2>코드 악보 붙여 넣기</h2>
       <div className="paste">
         <label>
-          원어 가사
-          <textarea className="input ja" value={original} onChange={(e) => setOriginal(e.target.value)} placeholder="가사를 통째로 붙여 넣으세요" />
+          코드 악보 (코드와 가사)
+          <textarea
+            className="input ja mono" value={sheet} onChange={(e) => setSheet(e.target.value)} spellCheck={false}
+            placeholder={'코드 사이트의 악보를 통째로 붙여 넣으세요.\n\n[C]歌詞の[G]途中に   또는   C      G\n                               歌詞の途中に'}
+          />
         </label>
         <label>
-          한글 가사
-          <textarea className="input" value={korean} onChange={(e) => setKorean(e.target.value)} placeholder="같은 줄 순서로 붙여 넣으세요" />
+          한글 가사 (없어도 됩니다)
+          <textarea className="input" value={korean} onChange={(e) => setKorean(e.target.value)} placeholder="가사가 있는 줄 순서대로 붙여 넣으세요" />
         </label>
       </div>
       <div className="form-row" style={{ marginTop: 10 }}>
-        <button className="btn" type="button" disabled={!original.trim() && !korean.trim()} onClick={add}>가사를 줄로 넣기</button>
-        {msg && <span className="note-line" style={{ margin: 0 }} role="status">{msg}</span>}
+        <button className="btn" type="button" disabled={!sheet.trim() && !korean.trim()} onClick={add}>악보 넣기</button>
+        <div className="msgs" role="status">
+          {msg.map((m, i) => <span key={i} className={`note-line${m.bad ? ' bad' : ''}`}>{m.text}</span>)}
+        </div>
       </div>
     </section>
   )
@@ -191,31 +234,44 @@ function LineRows({ song }: { song: Song }) {
   const { patchLine, addLine, removeLine } = useSongs.getState()
   const box = useRef<HTMLDivElement>(null)
   const focusChords = (index: number) => box.current?.querySelectorAll<HTMLInputElement>('.chords')[index]?.focus()
+  const taps = song.timing === 'taps'
+  const tapList = alignTaps(song.lines, song.taps)
+  let at = 0
   return (
     <section className="panel">
       <h2>줄마다 코드</h2>
-      <p className="note-line" style={{ margin: '0 0 10px' }}>
-        <code>|</code> 로 마디를 나눕니다. 한 마디에 코드를 여러 개 적으면 마디를 똑같이 나눠 가지고, <code>.</code> 은 앞 코드를 이어 갑니다.
-        예: <code>C | G/B | Am7 F | C . . G</code>
-      </p>
+      {taps ? (
+        <p className="note-line" style={{ margin: '0 0 10px' }}>
+          코드를 띄어 씁니다. 코드 하나가 타이밍을 찍는 칸 하나이고, <code>%</code> 는 앞 코드를 이어 가는 칸입니다. 예: <code>C G/B Am7 F</code>
+        </p>
+      ) : (
+        <p className="note-line" style={{ margin: '0 0 10px' }}>
+          <code>|</code> 로 마디를 나눕니다. 한 마디에 코드를 여러 개 적으면 마디를 똑같이 나눠 가지고, <code>.</code> 은 앞 코드를 이어 갑니다.
+          예: <code>C | G/B | Am7 F | C . . G</code>
+        </p>
+      )}
       <div className="rows" ref={box}>
         <div className="row head"><span /><span>코드</span><span>원어 가사</span><span>한글 가사</span><span /><span /></div>
         {song.lines.map((line, i) => {
           const chart = parseChart(line.chords)
           const lyric = line.text.trim() || line.textKo.trim()
+          const n = tokenCount(line.chords)
+          const done = tapList.slice(at, at + n).filter((t) => t !== null).length
+          at += n
+          const count = taps ? (n ? `${n}칸${done < n ? ` · ${done}찍음` : ''}` : '') : chart.bars.length ? `${chart.bars.length}마디` : ''
           return (
             <div key={line.id} className="contents">
               <div className="row">
                 <span className="no">{i + 1}</span>
                 <input
-                  className={`input chords${chart.invalid.length ? ' bad' : ''}`} value={line.chords} placeholder="C | G | Am | F"
+                  className={`input chords${chart.invalid.length ? ' bad' : ''}`} value={line.chords} placeholder={taps ? "C G Am F" : "C | G | Am | F"}
                   aria-label={`${i + 1}째 줄 코드`} spellCheck={false} autoComplete="off"
                   onChange={(e) => patchLine(song.id, line.id, { chords: e.target.value })}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); focusChords(i + 1) } }}
                 />
                 <input className="input ja ly-in" value={line.text} aria-label={`${i + 1}째 줄 원어 가사`} onChange={(e) => patchLine(song.id, line.id, { text: e.target.value })} />
                 <input className="input ko-in" value={line.textKo} aria-label={`${i + 1}째 줄 한글 가사`} onChange={(e) => patchLine(song.id, line.id, { textKo: e.target.value })} />
-                <span className={`count${chart.bars.length === 0 && lyric ? ' none' : ''}`}>{chart.bars.length ? `${chart.bars.length}마디` : lyric ? '코드 없음' : ''}</span>
+                <span className={`count${!count && lyric ? ' none' : ''}`}>{count || (lyric ? '코드 없음' : '')}</span>
                 <span className="tools">
                   <button type="button" className="icon" aria-label={`${i + 1}째 줄 아래에 줄 추가`} onClick={() => addLine(song.id, line.id)}>
                     <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
