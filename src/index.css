@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-stage: #0b0d0e;
+  --color-ink: #e4e8e3;
+  --color-dim: #8d969c;
+  --color-mint: #4ff5ad;
+  --color-amber: #ffb454;
+  --font-sans: 'IBM Plex Sans KR', sans-serif;
+  --font-disp: 'Chakra Petch', sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--color-stage); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; }
