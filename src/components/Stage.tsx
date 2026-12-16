@@ -107,7 +107,7 @@ export function Stage({ baseOctave, marks, animKey, onPress, onOctave, canShift,
             const ko = mark ? mark.ko : keyLabels && letter ? letterSolfege(letter) : ''
             return (
               <button
-                key={k.midi} type="button" tabIndex={-1}
+                key={k.midi} type="button" tabIndex={-1} data-midi={k.midi}
                 className={`key ${k.black ? 'black' : 'white'}${mark ? ` on ${mark.kind}` : ''}`}
                 style={{ '--i': k.i } as CSSProperties}
                 aria-label={mark ? `${mark.en} ${mark.ko}` : en || undefined}

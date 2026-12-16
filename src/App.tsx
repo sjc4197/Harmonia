@@ -3,6 +3,8 @@ import { loadAudio, unlockAudio } from './audio/engine'
 import { Header } from './components/Header'
 import { Lights } from './components/Lights'
 import LearnPage from './features/learn/LearnPage'
+import ProgressionPage from './features/progression/ProgressionPage'
+import QuizPage from './features/quiz/QuizPage'
 import { useHashRoute } from './lib/useHashRoute'
 
 export default function App() {
@@ -23,6 +25,8 @@ export default function App() {
       <Lights />
       <Header route={route} />
       {route === 'learn' && <LearnPage />}
+      {route === 'progression' && <ProgressionPage />}
+      {route === 'quiz' && <QuizPage />}
     </>
   )
 }

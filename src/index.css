@@ -22,7 +22,7 @@
 
 @layer components {
   /* 화면 틀: 헤더 / 패널 / 코드 진행 줄 / 건반 무대 */
-  #root { position: relative; min-height: max(100vh, 860px); display: grid; grid-template-rows: 52px 336px 52px minmax(420px, 1fr); }
+  #root { position: relative; overflow: clip; min-height: max(100vh, 860px); display: grid; grid-template-rows: 52px 336px 52px minmax(420px, 1fr); }
 
   /* 올림·내림표는 글꼴마다 크기가 달라 따로 다듬는다 */
   .acc { font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', sans-serif; font-size: 1.04em; font-weight: 400; margin: 0 -.03em 0 .01em; }
@@ -224,7 +224,8 @@
   .octave svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- 연습 ---------- */
-  .verdict { font: 700 20px/1.2 var(--font-sans); min-height: 24px; }
+  .verdict { font: 500 15px/1.4 var(--font-sans); min-height: 24px; color: #c9f7e4; }
+  .verdict.ok { font-size: 20px; font-weight: 700; }
   .verdict.ok { color: var(--color-mint); animation: verdictIn .4s cubic-bezier(.2,1.6,.4,1); }
   .verdict.no { color: var(--color-wrong); }
   .burst { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -252,9 +253,28 @@
 @keyframes verdictIn { from { transform: scale(.6); opacity: 0; } }
 @keyframes burst { to { transform: translate(var(--bx), var(--by)) scale(.2); opacity: 0; } }
 
+/* ---------- 낮은 화면: 패널과 건반을 조금씩 줄인다 ---------- */
+@media (max-height: 859px) and (min-width: 1181px) {
+  #root { min-height: max(100vh, 740px); grid-template-rows: 48px 296px 46px minmax(350px, 1fr); }
+  .main { padding: 8px 10px 6px; }
+  .panel { padding: 10px 12px; }
+  .rootpad { grid-template-rows: 32px 36px; margin-bottom: 8px; }
+  .type-btn .t-ko { font-size: 9.5px; }
+  .lcd { padding: 12px 20px; }
+  .lcd-name { font-size: clamp(56px, 6vw, 84px); }
+  .lcd-row { margin-top: 6px; }
+  .lcd-tn { font-size: 17px; }
+  .fx-row, .lcd-desc { margin-top: 6px; }
+  .ctl { margin-top: 8px; }
+  .rig { height: 250px; bottom: 20px; }
+  .beams { height: 250px; }
+  .tag b { font-size: 30px; }
+  .tag i { font-size: 16px; }
+}
+
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 1180px) {
-  #root { grid-template-rows: 52px auto 52px minmax(420px, 1fr); }
+  #root { grid-template-rows: 52px auto 52px minmax(480px, 1fr); }
   .main { grid-template-columns: 384px minmax(0, 1fr); }
   .main > .panel { min-height: 316px; }
   .main > .panel:nth-child(3) { grid-column: 1 / -1; min-height: 0; height: 190px; }
@@ -276,9 +296,13 @@
   .tray { flex-wrap: wrap; padding: 8px 14px; gap: 8px; }
   .chips { order: 5; flex-basis: 100%; }
   .stage { perspective: 900px; }
-  .rig { left: 1%; right: 1%; height: 250px; }
-  .tag b { font-size: 28px; }
-  .tag i { font-size: 15px; }
+  .rig { left: 1%; right: 1%; height: 230px; bottom: 16px; }
+  .beams { height: 200px; }
+  .beam { --hgt: calc(30% + var(--n) * 14%); }
+  .tag { padding-bottom: 3px; }
+  .tag b { font-size: 19px; }
+  .tag i { font-size: 11.5px; }
+  .octave { top: 8px; left: 14px; }
   .key-lbl { font-size: 10px; }
 }
 
