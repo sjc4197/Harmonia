@@ -1,0 +1,56 @@
+import { BEATS_PER_BAR, MAX_BPM, MIN_BPM, uid, type Song, type SongLine } from './model'
+
+/** 내보내기 파일의 모양 */
+interface SongFile {
+  app: 'harmonia'
+  version: 1
+  songs: Song[]
+}
+
+export function serializeSongs(songs: Song[]): string {
+  const file: SongFile = { app: 'harmonia', version: 1, songs }
+  return JSON.stringify(file, null, 2)
+}
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+
+function readLine(raw: unknown): SongLine | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  return { id: uid(), chords: str(r.chords, 400), text: str(r.text, 400), textKo: str(r.textKo, 400) }
+}
+
+function readSong(raw: unknown): Song | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  if (!Array.isArray(r.lines)) return null
+  const bpm = Number(r.bpm)
+  const beats = Number(r.beatsPerBar)
+  const song: Song = {
+    id: uid(),
+    title: str(r.title, 80) || '제목 없는 곡',
+    bpm: Number.isFinite(bpm) ? Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(bpm))) : 100,
+    beatsPerBar: (BEATS_PER_BAR as readonly number[]).includes(beats) ? beats : 4,
+    lines: r.lines.map(readLine).filter((l): l is SongLine => l !== null).slice(0, 500),
+  }
+  const v = r.video as Record<string, unknown> | undefined
+  if (v && typeof v.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v.videoId)) {
+    const offset = Number(v.offset)
+    song.video = { videoId: v.videoId, offset: Number.isFinite(offset) ? Math.max(0, offset) : 0 }
+  }
+  return song
+}
+
+/**
+ * 내보낸 파일을 읽는다. 다른 사람이 준 파일일 수 있으므로 모양을 확인하고
+ * 필요한 값만 골라 담는다. 읽을 수 없으면 null.
+ */
+export function parseSongFile(text: string): Song[] | null {
+  let data: unknown
+  try { data = JSON.parse(text) } catch { return null }
+  if (!data || typeof data !== 'object') return null
+  const file = data as Record<string, unknown>
+  if (file.app !== 'harmonia' || !Array.isArray(file.songs)) return null
+  const songs = file.songs.map(readSong).filter((s): s is Song => s !== null)
+  return songs.length ? songs : null
+}
