@@ -253,6 +253,19 @@
 @keyframes verdictIn { from { transform: scale(.6); opacity: 0; } }
 @keyframes burst { to { transform: translate(var(--bx), var(--by)) scale(.2); opacity: 0; } }
 
+/* ---------- 조금 좁은 화면: 양옆 패널을 줄여 가운데를 넓힌다 ---------- */
+@media (max-width: 1400px) and (min-width: 1181px) {
+  .main { grid-template-columns: 372px minmax(0, 1fr) 272px; }
+  .lcd { grid-template-columns: minmax(0, 1fr) 84px; gap: 14px; padding-left: 20px; padding-right: 16px; }
+  .spectrum { gap: 3px; }
+  .spectrum i:nth-child(n + 11) { display: none; }
+  .seg button { padding: 6px 9px; }
+  .ctl { gap: 8px; }
+  .ctl .btn { padding: 8px 12px; }
+  .note-en { font-size: 21px; }
+  .quick input { width: 200px; }
+}
+
 /* ---------- 낮은 화면: 패널과 건반을 조금씩 줄인다 ---------- */
 @media (max-height: 859px) and (min-width: 1181px) {
   #root { min-height: max(100vh, 740px); grid-template-rows: 48px 296px 46px minmax(350px, 1fr); }
@@ -261,7 +274,7 @@
   .rootpad { grid-template-rows: 32px 36px; margin-bottom: 8px; }
   .type-btn .t-ko { font-size: 9.5px; }
   .lcd { padding: 12px 20px; }
-  .lcd-name { font-size: clamp(56px, 6vw, 84px); }
+  .lcd-name { font-size: clamp(52px, 5.6vw, 76px); }
   .lcd-row { margin-top: 6px; }
   .lcd-tn { font-size: 17px; }
   .fx-row, .lcd-desc { margin-top: 6px; }
