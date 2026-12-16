@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia 시안 A — 스튜디오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root {
+  --bg: #17191b; --panel: #22262a; --panel-hi: #2c3136; --line: #3a4047;
+  --ink: #dfe4e0; --dim: #8d969c; --mint: #5ef2b4; --amber: #ffb454; --lcd: #0b1813;
+  --disp: 'Chakra Petch', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font: 14px/1.5 'IBM Plex Sans KR', sans-serif;
+  display: grid; grid-template-rows: 52px minmax(0, 1fr) 64px 78px 216px; min-height: 780px;
+}
+
+/* 헤더 */
+.top { display: flex; align-items: center; gap: 34px; padding: 0 20px; background: #1d2023; border-bottom: 1px solid #000; box-shadow: inset 0 -1px 0 #2e3338; }
+.brand { font: 700 20px/1 var(--disp); letter-spacing: .06em; display: flex; align-items: center; gap: 10px; }
+.brand::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); animation: led 2.4s ease-in-out infinite; }
+@keyframes led { 50% { opacity: .35; box-shadow: 0 0 2px var(--mint); } }
+.top nav { display: flex; gap: 2px; height: 100%; }
+.top nav a { display: flex; align-items: center; padding: 0 16px; color: var(--dim); text-decoration: none; font-weight: 500; position: relative; transition: color .2s; }
+.top nav a:hover { color: var(--ink); }
+.top nav a[aria-current] { color: var(--mint); }
+.top nav a[aria-current]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+.top .gear { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; color: var(--dim); cursor: pointer; }
+
+/* 패널 공통 */
+.main { display: grid; grid-template-columns: 384px minmax(0, 1fr) 320px; gap: 10px; padding: 10px; min-height: 0; }
+.panel { background: linear-gradient(#272b30, #1f2327); border: 1px solid #343a40; border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 2px 0 #0e0f10; padding: 14px 16px; min-height: 0; display: flex; flex-direction: column; }
+.panel h2 { margin: 0 0 10px; font: 600 13px/1 var(--disp); letter-spacing: .04em; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+.panel h2::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); }
+.panel h2 + * { flex: none; }
+
+/* 루트: 건반 모양 키패드 */
+.rootpad { display: grid; grid-template-columns: repeat(14, 1fr); grid-template-rows: 46px 50px; gap: 3px; margin-bottom: 18px; }
+.rootpad .root-btn { border: 1px solid #111; border-radius: 4px; cursor: pointer; font: 600 15px/1 var(--disp); transition: transform .08s, background .15s, box-shadow .15s; }
+.rootpad .root-btn[data-kind="nat"] { grid-row: 2; background: linear-gradient(#e9e6dd, #cfcbc1); color: #1d2023; }
+.rootpad .root-btn:not([data-kind="nat"]) { grid-row: 1; background: linear-gradient(#34393f, #1b1e21); color: #c9d0cc; font-size: 12px; padding: 0; }
+.rootpad .root-btn:active { transform: translateY(2px); }
+.rootpad .root-btn[aria-pressed="true"] { background: var(--mint); color: #062a1c; box-shadow: 0 0 18px rgba(94,242,180,.6); }
+
+/* 코드 유형 */
+.types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.type-btn { background: #1a1d20; border: 1px solid #111; border-top-color: #3a4047; border-radius: 4px; padding: 7px 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; overflow: hidden; transition: background .15s; }
+.type-btn .t-sym { font: 600 16px/1 var(--disp); }
+.type-btn .t-ko { font-size: 10.5px; line-height: 1.1; color: var(--dim); white-space: nowrap; }
+.type-btn::before { content: ''; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: #3a4047; transition: .15s; }
+.type-btn:hover { background: #23272b; }
+.type-btn[aria-pressed="true"] { background: #14261f; border-color: #1f6b50; }
+.type-btn[aria-pressed="true"] .t-sym { color: var(--mint); }
+.type-btn[aria-pressed="true"]::before { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+
+/* 가운데: 디스플레이 */
+.lcd { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 6px; border: 1px solid #1c4133; padding: 20px 26px; background: radial-gradient(130% 150% at 30% 0%, #133024, var(--lcd) 70%); box-shadow: inset 0 0 50px rgba(0,0,0,.7); display: grid; grid-template-columns: 1fr 230px; gap: 20px; }
+.lcd::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.lcd .name { font: 700 clamp(84px, 9.5vw, 150px)/.95 var(--disp); color: var(--mint); text-shadow: 0 0 26px rgba(94,242,180,.55), 0 0 2px #fff; white-space: nowrap; }
+.lcd .name span { display: inline-block; animation: seg .32s steps(5) both; }
+.lcd .name .nm-a { font-size: .6em; vertical-align: .5em; }
+.lcd .name .nm-s { font-size: .46em; margin-left: .08em; animation-delay: .08s; }
+@keyframes seg { from { clip-path: inset(0 0 100% 0); opacity: .2; } }
+.lcd .tn { font: 600 20px/1.2 'IBM Plex Sans KR'; color: #c9f7e4; margin-top: 10px; }
+.lcd .fx-row { display: flex; gap: 6px; margin: 12px 0; }
+.fx { font: 600 15px/1 var(--disp); color: var(--mint); border: 1px solid #2a7d5f; border-radius: 3px; padding: 6px 9px; background: rgba(94,242,180,.07); }
+.lcd .desc { color: #8fbfab; max-width: 34em; }
+.spectrum { display: flex; align-items: flex-end; gap: 4px; height: 100%; padding-bottom: 4px; }
+.spectrum i { flex: 1; height: 8%; background: linear-gradient(to top, #1f6b50, var(--mint) 70%, var(--amber)); background-size: 100% 220px; background-position: bottom; border-radius: 1px; opacity: .85; }
+.spectrum.playing i { animation: bar 1.5s cubic-bezier(.1,.8,.2,1) both; animation-delay: var(--d); }
+@keyframes bar { 0% { height: 8%; } 12% { height: var(--hh); } 100% { height: 8%; } }
+
+.ctl { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.seg { display: flex; background: #15181a; border: 1px solid #0d0e0f; border-radius: 5px; padding: 3px; gap: 2px; }
+.inv-btn { background: none; border: 0; border-radius: 3px; padding: 7px 12px; cursor: pointer; color: var(--dim); transition: .15s; }
+.inv-btn[aria-pressed="true"] { background: #2f353b; color: var(--mint); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.btn { border: 1px solid #0d0e0f; border-radius: 5px; padding: 9px 16px; cursor: pointer; font-weight: 600; background: linear-gradient(#353b41, #262a2e); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); transition: transform .08s, filter .15s; }
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: translateY(1px); }
+.btn.go { background: linear-gradient(#6ff7c0, #3fd79c); color: #062a1c; margin-left: auto; }
+
+/* 오른쪽: 구성음 채널 */
+.notes { list-style: none; margin: 0; padding: 0; flex: 1 !important; display: flex; gap: 8px; min-height: 0; }
+.note { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 0; position: relative; background: #1a1d20; border: 1px solid #111; border-radius: 4px; padding: 10px 4px 12px; animation: chIn .3s both; animation-delay: calc(var(--n) * 60ms); }
+@keyframes chIn { from { opacity: 0; transform: translateY(10px); } }
+.note::before { content: ''; flex: 1; width: 12px; border-radius: 2px; background: repeating-linear-gradient(to top, #2f353b 0 4px, #15181a 4px 6px); min-height: 40px; }
+.note::after { content: ''; position: absolute; left: 50%; margin-left: -6px; top: 34px; width: 12px; bottom: 96px; border-radius: 2px; background: repeating-linear-gradient(to top, var(--mint) 0 4px, transparent 4px 6px); transform-origin: bottom; transform: scaleY(.06); }
+.note.hit::after { animation: meter 1.3s cubic-bezier(.1,.8,.2,1); }
+@keyframes meter { 10% { transform: scaleY(1); } 100% { transform: scaleY(.06); } }
+.note-deg { order: -1; font: 600 12px/1 var(--disp); color: var(--dim); height: 14px; }
+.note-en { font: 700 26px/1 var(--disp); color: var(--ink); }
+.note-ko { font-size: 15px; font-weight: 600; color: var(--mint); }
+.note-iv { font-size: 11px; color: var(--dim); }
+.note.root .note-en { color: var(--amber); }
+
+/* 코드 진행 */
+.tray { display: flex; align-items: center; gap: 10px; padding: 0 20px; background: #1d2023; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.tray h2 { margin: 0 6px 0 0; font: 600 13px/1 var(--disp); color: var(--dim); }
+.chips { display: flex; gap: 6px; flex: 1; overflow: hidden; }
+.chip { min-width: 74px; height: 42px; background: #15181a; border: 1px solid #0d0e0f; border-top-color: #3a4047; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 18px/1 var(--disp); position: relative; transition: .15s; }
+.chip-n { font-size: 11px; color: var(--dim); }
+.chip[aria-current] { background: #14261f; border-color: var(--mint); color: var(--mint); box-shadow: 0 0 16px rgba(94,242,180,.35); animation: stepOn .3s; }
+@keyframes stepOn { from { transform: scale(1.12); } }
+.tray .cnt { font: 600 14px/1 var(--disp); color: var(--dim); min-width: 46px; text-align: center; }
+
+/* 롤 + 건반 */
+.roll { position: relative; margin: 0 20px; overflow: hidden; background: linear-gradient(#131517, #1b1e21); border-left: 1px solid #000; border-right: 1px solid #000; }
+.roll::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px calc(100% / 21)); }
+.blk { position: absolute; bottom: 0; height: 30px; border-radius: 3px 3px 0 0; background: linear-gradient(#8af8cb, #34c990); color: #062a1c; font: 700 12px/30px var(--disp); text-align: center; font-style: normal; animation: drop .5s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(var(--n) * 70ms); box-shadow: 0 0 14px rgba(94,242,180,.5); }
+.blk.root { background: linear-gradient(#ffd08f, #f59e2d); box-shadow: 0 0 14px rgba(255,180,84,.5); }
+.blk::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1px; height: 60px; background: linear-gradient(transparent, currentColor); opacity: .5; color: var(--mint); }
+.blk.hit { animation: flash .5s; }
+@keyframes drop { from { transform: translateY(-78px); opacity: 0; } }
+@keyframes flash { 0% { filter: brightness(2.4); transform: scaleY(1.5); transform-origin: bottom; } }
+
+.kb { margin: 0 20px 14px; border: 1px solid #000; border-top: 3px solid #0b0c0d; border-radius: 0 0 6px 6px; overflow: hidden; }
+.key.white { background: linear-gradient(#f5f2ea 70%, #d8d4ca); box-shadow: inset -1px 0 0 #a39f95, inset 0 -6px 0 #c2beb4; border-radius: 0 0 4px 4px; transition: transform .06s, background .2s; }
+.key.black { background: linear-gradient(#2b2f33, #0c0d0e); border-radius: 0 0 3px 3px; box-shadow: inset 0 -8px 0 #1c1f22, 0 3px 4px rgba(0,0,0,.5); transition: transform .06s, background .2s; }
+.key .key-lbl { font-size: 11px; color: #8c887e; bottom: 12px; }
+.key.black .key-lbl { opacity: 0; font-size: 10px; bottom: 14px; }
+.key.on.white { background: linear-gradient(#b8fbe0 40%, #49dca2); box-shadow: inset -1px 0 0 #1d6b50, inset 0 -6px 0 #24a777, 0 0 22px rgba(94,242,180,.55); z-index: 1; }
+.key.on.black { background: linear-gradient(#5ef2b4, #1f9a6e); box-shadow: inset 0 -8px 0 #17805a, 0 0 18px rgba(94,242,180,.6); }
+.key.on .key-lbl { color: #062a1c; opacity: 1; font-weight: 600; }
+.key.on .key-lbl b { font: 700 14px/1 var(--disp); }
+.key.on.root .key-lbl::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); margin-bottom: 4px; }
+.key.down { transform: translateY(3px); filter: brightness(1.2); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Harmonia</div>
+  <nav><a href="#" aria-current="page">코드 학습</a><a href="#">코드 진행</a><a href="#">연습</a></nav>
+  <button class="gear" type="button">설정</button>
+</header>
+
+<main class="main">
+  <section class="panel">
+    <h2>루트</h2>
+    <div class="rootpad" data-h="roots"></div>
+    <h2>코드 유형</h2>
+    <div class="types" data-h="types"></div>
+  </section>
+
+  <section class="panel">
+    <div class="lcd">
+      <div>
+        <div class="name" data-h="name"></div>
+        <div class="tn" data-h="typename"></div>
+        <div class="fx-row" data-h="formula"></div>
+        <div class="desc" data-h="desc"></div>
+      </div>
+      <div class="spectrum" id="spec" aria-hidden="true"></div>
+    </div>
+    <div class="ctl">
+      <div class="seg" data-h="inv"></div>
+      <button class="btn" type="button" data-h="add">코드 진행에 담기</button>
+      <button class="btn go" type="button" data-h="play">소리 듣기</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>구성음</h2>
+    <ul class="notes" data-h="notes"></ul>
+  </section>
+</main>
+
+<section class="tray">
+  <h2>코드 진행</h2>
+  <div class="chips" data-h="tray"></div>
+  <button class="btn" type="button" data-h="prev">이전</button>
+  <span class="cnt" data-h="count"></span>
+  <button class="btn" type="button" data-h="next">다음</button>
+</section>
+
+<div class="roll" id="roll" aria-hidden="true"></div>
+<div class="kb"><div data-h="piano" style="height:100%"></div></div>
+
+<script src="shared.js"></script>
+<script>
+const H = window.Harmonia, roll = document.getElementById('roll'), spec = document.getElementById('spec');
+// 루트 키패드: 건반과 같은 자리에 놓는다
+const COL = { 'C#': 2, 'Db': 3, 'D#': 4, 'Eb': 5, 'F#': 8, 'Gb': 9, 'G#': 10, 'Ab': 11, 'A#': 12, 'Bb': 13 };
+for (let i = 0; i < 24; i++) {
+  const b = document.createElement('i');
+  b.style.setProperty('--d', (Math.random() * 180 | 0) + 'ms');
+  b.style.setProperty('--hh', (25 + Math.random() * 75 | 0) + '%');
+  spec.appendChild(b);
+}
+H.on('change', c => {
+  roll.innerHTML = '';
+  c.sounding.forEach((n, i) => {
+    const p = H.keyPos(n.midi), b = document.createElement('i');
+    b.className = 'blk' + (n.isRoot ? ' root' : ''); b.dataset.midi = n.midi; b.textContent = n.en;
+    b.style.cssText = 'left:' + p.left + '%;width:' + p.width + '%;--n:' + i;
+    roll.appendChild(b);
+  });
+});
+H.on('note', e => {
+  const li = e.idx >= 0 && document.querySelectorAll('.note')[e.idx];
+  if (li) { li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit'); }
+  const b = roll.querySelector('[data-midi="' + e.midi + '"]');
+  if (b) { b.style.animationDelay = '0s'; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+});
+H.on('play', () => { spec.classList.remove('playing'); void spec.offsetWidth; spec.classList.add('playing'); });
+H.init();
+document.querySelectorAll('.rootpad .root-btn').forEach(b => {
+  const r = b.dataset.root;
+  b.style.gridColumn = COL[r] ? COL[r] : (H.LETTERS.indexOf(r) * 2 + 1) + ' / span 2';
+});
+</script>
+</body>
+</html>

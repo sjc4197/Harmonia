@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia 시안 C — 다이얼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root {
+  --bg: #1c1f1e; --panel: #232726; --line: #3b413f; --ink: #ece7da; --dim: #99a09a;
+  --mint: #8ee6b8; --mint-deep: #2f8f68; --brass: #cdab6c; --ivory: #efe8d8;
+  --serif: 'Instrument Serif', 'Gowun Batang', serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: radial-gradient(120% 90% at 22% 30%, #262b29, var(--bg) 60%); color: var(--ink); font: 14px/1.55 'Noto Sans KR', sans-serif;
+  display: grid; grid-template-rows: 58px minmax(0, 1fr) 60px 196px; min-height: 800px; }
+
+.top { display: flex; align-items: center; gap: 40px; padding: 0 34px; border-bottom: 1px solid var(--line); }
+.brand { font: 400 30px/1 var(--serif); font-style: italic; letter-spacing: .01em; }
+.top nav { display: flex; gap: 26px; }
+.top nav a { color: var(--dim); text-decoration: none; padding: 6px 0; position: relative; transition: color .25s; }
+.top nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--brass); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.top nav a:hover, .top nav a[aria-current] { color: var(--ink); }
+.top nav a:hover::after, .top nav a[aria-current]::after { transform: scaleX(1); }
+.top button { margin-left: auto; background: none; border: 0; color: var(--dim); cursor: pointer; }
+
+.main { display: grid; grid-template-columns: minmax(380px, 46%) minmax(0, 1fr); min-height: 0; }
+
+/* 다이얼 */
+.dial-wrap { position: relative; display: grid; place-items: center; min-height: 0; padding: 14px; }
+.dial { height: 100%; max-width: 100%; aspect-ratio: 1; position: relative; }
+.dial svg { width: 100%; height: 100%; overflow: visible; display: block; }
+#ring { transition: transform 1s cubic-bezier(.3,1.25,.4,1); }
+.up { transform-box: fill-box; transform-origin: center; transition: transform 1s cubic-bezier(.3,1.25,.4,1); }
+.ticks { animation: spin 160s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pos { cursor: pointer; }
+.pos circle { fill: transparent; transition: fill .25s; }
+.pos:hover circle { fill: rgba(236,231,218,.07); }
+.pos text { font-family: 'Instrument Serif', serif; fill: var(--dim); text-anchor: middle; transition: fill .3s, font-size .3s; }
+.pos .main-t { font-size: 27px; }
+.pos .alt-t { font-size: 13px; }
+.pos.sel .main-t { fill: var(--ink); font-size: 36px; }
+.pos.tone .main-t { fill: var(--mint); }
+.dot { fill: #3b413f; transition: fill .4s, r .4s cubic-bezier(.2,1.6,.4,1); r: 3px; }
+.dot.on { fill: var(--mint); r: 7px; }
+.dot.on.root { fill: var(--brass); r: 9px; }
+.dot.hit { animation: dotHit .6s; }
+@keyframes dotHit { 30% { r: 15px; fill: #fff; } }
+#poly { fill: rgba(142,230,184,.13); stroke: var(--mint); stroke-width: 1.6; stroke-linejoin: round; transition: d .7s cubic-bezier(.3,1.2,.4,1); }
+#ripple { fill: none; stroke: var(--mint); opacity: 0; }
+#ripple.go { animation: rip 1s ease-out; }
+@keyframes rip { from { r: 60px; opacity: .8; stroke-width: 3px; } to { r: 200px; opacity: 0; stroke-width: .5px; } }
+.center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.name { font: 400 clamp(64px, 8.4vw, 124px)/.9 var(--serif); white-space: nowrap; }
+.name span { display: inline-block; animation: rise .6s cubic-bezier(.2,.9,.2,1) both; }
+.name .nm-a { font-size: .62em; vertical-align: .42em; }
+.name .nm-s { font-style: italic; font-size: .52em; color: var(--mint); margin-left: .06em; animation-delay: .1s; }
+@keyframes rise { from { opacity: 0; transform: translateY(.3em) rotate(6deg); filter: blur(6px); } }
+.tn { font: 700 16px/1.3 'Gowun Batang', serif; color: var(--dim); margin-top: 8px; }
+
+/* 오른쪽 */
+.side { padding: 22px 34px 10px 10px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.side h2 { margin: 0 0 6px; font: 400 14px/1 'Gowun Batang', serif; color: var(--brass); }
+.types { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 18px; }
+.type-btn { background: none; border: 0; border-bottom: 1px solid var(--line); padding: 7px 0 6px 12px; text-align: left; cursor: pointer; display: flex; align-items: baseline; gap: 8px; position: relative; transition: padding .3s cubic-bezier(.2,.8,.2,1); }
+.type-btn::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; background: var(--brass); transform: scaleY(0); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.type-btn .t-sym { font: 400 21px/1 'Instrument Serif', serif; }
+.type-btn .t-ko { font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.type-btn:hover { padding-left: 18px; }
+.type-btn[aria-pressed="true"] { padding-left: 18px; }
+.type-btn[aria-pressed="true"] .t-sym { color: var(--mint); font-style: italic; }
+.type-btn[aria-pressed="true"]::before { transform: scaleY(1); }
+
+.notes { list-style: none; margin: 0; padding: 0; }
+.note { display: grid; grid-template-columns: 78px 78px 60px 1fr; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--line); position: relative; animation: row .55s cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--n) * 80ms); }
+@keyframes row { from { opacity: 0; transform: translateX(26px); } }
+.note::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--mint); transform: scaleX(0); transform-origin: left; }
+.note.hit::after { animation: line .9s ease-out; }
+@keyframes line { 30% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.note-en { grid-column: 1; grid-row: 1; font: 400 34px/1 'Instrument Serif', serif; }
+.note-ko { grid-column: 2; grid-row: 1; font: 700 20px/1 'Gowun Batang', serif; color: var(--mint); }
+.note-deg { grid-column: 3; grid-row: 1; font: italic 400 20px/1 'Instrument Serif', serif; color: var(--brass); }
+.note-iv { grid-column: 4; grid-row: 1; color: var(--dim); font-size: 13px; }
+.desc { color: var(--dim); font: 400 15px/1.6 'Gowun Batang', serif; margin: 0; }
+
+.ctl { display: flex; align-items: center; gap: 22px; margin-top: auto; padding-bottom: 8px; }
+.seg { display: flex; gap: 18px; }
+.inv-btn { background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--dim); border-bottom: 1px solid transparent; transition: .25s; }
+.inv-btn[aria-pressed="true"] { color: var(--ink); border-color: var(--brass); }
+.btn { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 9px 20px; cursor: pointer; position: relative; overflow: hidden; transition: color .35s, border-color .35s; z-index: 0; }
+.btn::before { content: ''; position: absolute; inset: 0; background: var(--mint); border-radius: inherit; transform: translateY(101%); transition: transform .4s cubic-bezier(.2,.8,.2,1); z-index: -1; }
+.btn:hover { color: #10231b; border-color: var(--mint); }
+.btn:hover::before { transform: none; }
+.btn.go { margin-left: auto; border-color: var(--mint); color: var(--mint); }
+.btn.go:hover { color: #10231b; }
+
+/* 코드 진행 */
+.tray { display: flex; align-items: center; gap: 14px; padding: 0 34px; border-top: 1px solid var(--line); }
+.tray h2 { margin: 0 8px 0 0; font: 400 14px/1 'Gowun Batang', serif; color: var(--brass); }
+.chips { display: flex; align-items: center; flex: 1; }
+.chip { background: none; border: 0; cursor: pointer; font: 400 26px/1 'Instrument Serif', serif; color: var(--dim); padding: 4px 4px; display: flex; align-items: center; transition: color .3s; }
+.chip-n { display: none; }
+.chip + .chip::before { content: ''; width: 34px; height: 1px; background: var(--line); margin: 0 14px 0 10px; }
+.chip:hover .chip-t { color: var(--ink); }
+.chip-t { transition: .3s; display: inline-block; }
+.chip[aria-current] .chip-t { color: var(--mint); font-style: italic; transform: scale(1.25); }
+.cnt { font: 400 18px/1 'Instrument Serif', serif; color: var(--dim); min-width: 50px; text-align: center; }
+.tray .btn { padding: 7px 16px; }
+
+/* 건반 */
+.kb { margin: 0 34px 18px; border-top: 2px solid var(--brass); }
+.key.white { background: linear-gradient(to top, var(--mint), var(--mint)) no-repeat bottom / 100% 0%, linear-gradient(var(--ivory) 75%, #d6ceba); border-radius: 0 0 3px 3px; box-shadow: inset -1px 0 0 #9c9584; transition: background-size .5s cubic-bezier(.2,.9,.2,1), transform .07s; transition-delay: calc(var(--n) * 70ms), 0s; }
+.key.black { background: linear-gradient(to top, var(--mint), var(--mint)) no-repeat bottom / 100% 0%, linear-gradient(#34322d, #151412); border-radius: 0 0 2px 2px; box-shadow: 0 3px 5px rgba(0,0,0,.45); transition: background-size .5s cubic-bezier(.2,.9,.2,1), transform .07s; transition-delay: calc(var(--n) * 70ms), 0s; }
+.key.on { background-size: 100% 100%, auto; }
+.key .key-lbl { font: 400 15px/1.1 'Instrument Serif', serif; color: #8b8573; bottom: 10px; }
+.key .key-lbl i { font: 400 11px/1.1 'Gowun Batang', serif; }
+.key.black .key-lbl { opacity: 0; font-size: 13px; }
+.key.on .key-lbl { color: #10231b; opacity: 1; }
+.key.on.root .key-lbl::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #10231b; box-shadow: 0 0 0 2px var(--brass); margin-bottom: 5px; }
+.key.down { transform: translateY(3px); filter: brightness(1.15); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Harmonia</div>
+  <nav><a href="#" aria-current="page">코드 학습</a><a href="#">코드 진행</a><a href="#">연습</a></nav>
+  <button type="button">설정</button>
+</header>
+
+<main class="main">
+  <div class="dial-wrap">
+    <div class="dial">
+      <svg viewBox="-230 -230 460 460" id="dial" role="group" aria-label="루트 선택 다이얼"></svg>
+      <div class="center">
+        <div class="name" data-h="name"></div>
+        <div class="tn" data-h="typename"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="side">
+    <div>
+      <h2>코드 유형</h2>
+      <div class="types" data-h="types"></div>
+    </div>
+    <div>
+      <h2>구성음</h2>
+      <ul class="notes" data-h="notes"></ul>
+    </div>
+    <p class="desc" data-h="desc"></p>
+    <div class="ctl">
+      <div class="seg" data-h="inv"></div>
+      <button class="btn" type="button" data-h="add">코드 진행에 담기</button>
+      <button class="btn go" type="button" data-h="play">소리 듣기</button>
+    </div>
+  </section>
+</main>
+
+<section class="tray">
+  <h2>코드 진행</h2>
+  <div class="chips" data-h="tray"></div>
+  <button class="btn" type="button" data-h="prev">이전</button>
+  <span class="cnt" data-h="count"></span>
+  <button class="btn" type="button" data-h="next">다음</button>
+</section>
+
+<div class="kb"><div data-h="piano" style="height:100%"></div></div>
+
+<script src="shared.js"></script>
+<script>
+const H = window.Harmonia, svg = document.getElementById('dial'), NS = 'http://www.w3.org/2000/svg';
+// 5도권 순서. 두 가지 이름이 있는 자리는 다시 누르면 이름이 바뀐다.
+const FIFTHS = [['C'], ['G'], ['D'], ['A'], ['E'], ['B'], ['F#', 'Gb'], ['Db', 'C#'], ['Ab', 'G#'], ['Eb', 'D#'], ['Bb', 'A#'], ['F']];
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+const pt = (i, r) => [Math.sin(i * Math.PI / 6) * r, -Math.cos(i * Math.PI / 6) * r];
+
+el('circle', { r: 226, fill: 'none', stroke: '#3b413f' });
+const ticks = el('g', { class: 'ticks' });
+for (let i = 0; i < 72; i++) {
+  const a = i * 5 * Math.PI / 180, r1 = i % 6 ? 216 : 208;
+  el('line', { x1: Math.sin(a) * r1, y1: -Math.cos(a) * r1, x2: Math.sin(a) * 224, y2: -Math.cos(a) * 224, stroke: i % 6 ? '#3b413f' : '#cdab6c', 'stroke-width': 1 }, ticks);
+}
+el('path', { d: 'M-9 -229 L9 -229 L0 -212 Z', fill: '#cdab6c' });
+const ring = el('g', { id: 'ring' });
+el('circle', { r: 128, fill: 'none', stroke: '#3b413f', 'stroke-dasharray': '2 5' }, ring);
+const poly = el('path', { id: 'poly' }, ring);
+const dots = [], poses = [];
+FIFTHS.forEach((names, i) => {
+  const [dx, dy] = pt(i, 128), [x, y] = pt(i, 178);
+  dots.push(el('circle', { class: 'dot', cx: dx, cy: dy }, ring));
+  const gp = el('g', { class: 'pos', transform: 'translate(' + x + ' ' + y + ')', tabindex: 0, role: 'button' }, ring);
+  el('circle', { r: 30 }, gp);
+  const up = el('g', { class: 'up' }, gp);
+  const main = el('text', { class: 'main-t', y: names[1] ? 4 : 9 }, up);
+  const alt = el('text', { class: 'alt-t', y: 22 }, up);
+  const pick = () => {
+    const cur = H.state.root;
+    H.set({ root: names.includes(cur) && names[1] ? names[1 - names.indexOf(cur)] : names[0] });
+  };
+  gp.addEventListener('click', pick);
+  gp.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
+  poses.push({ gp, main, alt, names });
+});
+const ripple = el('circle', { id: 'ripple', r: 60 });
+
+let rot = 0;
+H.on('change', c => {
+  const sel = (c.rootPc * 7) % 12;
+  const delta = (((-sel * 30 - rot) % 360) + 540) % 360 - 180;
+  rot += delta;
+  ring.style.transform = 'rotate(' + rot + 'deg)';
+  const tones = c.notes.map(n => (n.pc * 7) % 12);
+  poses.forEach((p, i) => {
+    const here = i === sel, first = here ? c.root : p.names[0], second = p.names.find(n => n !== first);
+    p.main.textContent = H.pretty(first); p.alt.textContent = second ? H.pretty(second) : '';
+    p.gp.classList.toggle('sel', here); p.gp.classList.toggle('tone', tones.includes(i));
+    p.gp.setAttribute('aria-label', H.pretty(first));
+    p.gp.querySelector('.up').style.transform = 'rotate(' + -rot + 'deg)';
+    dots[i].classList.toggle('on', tones.includes(i)); dots[i].classList.toggle('root', here);
+  });
+  const ps = tones.slice().sort((a, b) => a - b).map(i => pt(i, 128));
+  while (ps.length < 5) ps.push(ps[ps.length - 1]);
+  const d = 'M' + ps.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
+  poly.setAttribute('d', d); poly.style.d = 'path("' + d + '")';
+});
+H.on('note', e => {
+  const dot = dots[((e.midi % 12) * 7) % 12];
+  dot.classList.remove('hit'); void dot.getBBox(); dot.classList.add('hit');
+  const li = e.idx >= 0 && document.querySelectorAll('.note')[e.idx];
+  if (li) { li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit'); }
+});
+H.on('play', () => { ripple.classList.remove('go'); void ripple.getBBox(); ripple.classList.add('go'); });
+H.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* 시안 공용: 건반 배치만 담당. 색·모양은 각 시안이 정한다. */
+.h-piano { position: relative; }
+.h-piano .key {
+  position: absolute; top: 0; margin: 0; padding: 0; border: 0;
+  font: inherit; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.h-piano .key.white {
+  left: calc(var(--i) * 100% / var(--whites));
+  width: calc(100% / var(--whites));
+  height: 100%;
+}
+.h-piano .key.black {
+  left: calc((var(--i) + 1) * 100% / var(--whites) - 100% / var(--whites) * .29);
+  width: calc(100% / var(--whites) * .58);
+  height: 62%; z-index: 2;
+}
+.key-lbl {
+  position: absolute; left: 0; right: 0; bottom: 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  pointer-events: none; line-height: 1.1;
+}
+.key-lbl b { font-weight: 600; }
+.key-lbl i { font-style: normal; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

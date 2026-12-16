@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia 시안 D — 스테이지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root {
+  --bg: #0b0d0e; --ink: #f1efe8; --dim: #8e9794; --line: rgba(241,239,232,.14);
+  --mint: #3dffa8; --mint-soft: rgba(61,255,168,.16);
+  --disp: 'Bricolage Grotesque', Pretendard, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 Pretendard, sans-serif; overflow: hidden; position: relative; min-height: 800px; }
+
+/* 무대 조명 */
+.lights { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lights::before { content: ''; position: absolute; inset: 0; background: radial-gradient(55% 48% at 50% 64%, rgba(61,255,168,.13), transparent 70%); }
+.cone { position: absolute; top: -8%; width: 46vw; height: 120vh; transform-origin: 50% 0; background: linear-gradient(rgba(190,255,226,.16), rgba(61,255,168,.03) 60%, transparent 85%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(6px); transition: opacity .2s; opacity: .7; }
+.cone.l { left: 2vw; animation: swayL 11s ease-in-out infinite alternate; }
+.cone.r { right: 2vw; animation: swayR 13s ease-in-out infinite alternate; }
+@keyframes swayL { from { transform: rotate(-24deg); } to { transform: rotate(-8deg); } }
+@keyframes swayR { from { transform: rotate(22deg); } to { transform: rotate(7deg); } }
+body.flash .cone { opacity: 1; filter: blur(6px) brightness(2); }
+.dust i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #d8ffee; opacity: 0; animation: dust var(--t) linear infinite; animation-delay: var(--dl); }
+@keyframes dust { 10% { opacity: .55; } 90% { opacity: .35; } 100% { transform: translate(var(--dx), -42vh); opacity: 0; } }
+
+/* 헤더 + 선택 */
+.top { position: relative; z-index: 3; display: flex; align-items: center; gap: 34px; height: 58px; padding: 0 32px; }
+.brand { font: 800 22px/1 var(--disp); letter-spacing: -.03em; }
+.top nav { display: flex; gap: 6px; }
+.top nav a { color: var(--dim); text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 500; transition: .2s; }
+.top nav a:hover { color: var(--ink); }
+.top nav a[aria-current] { color: var(--bg); background: var(--ink); }
+.top button { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+
+.hud { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) 780px; gap: 30px; padding: 8px 32px 0; }
+.name { font: 800 clamp(88px, 9.6vw, 150px)/.86 var(--disp); letter-spacing: -.05em; white-space: nowrap; text-shadow: 0 0 60px rgba(61,255,168,.35); }
+.name span { display: inline-block; animation: up .55s cubic-bezier(.2,1.3,.4,1) both; }
+.name .nm-a { font-size: .56em; vertical-align: .6em; letter-spacing: 0; animation-delay: .05s; }
+.name .nm-s { font-size: .44em; font-weight: 600; letter-spacing: -.03em; margin-left: .12em; color: var(--mint); animation-delay: .1s; }
+@keyframes up { from { transform: translateY(.5em) scaleY(1.5); opacity: 0; filter: blur(10px); } }
+.meta { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.tn { font-size: 20px; font-weight: 700; }
+.fxs { display: flex; gap: 6px; }
+.fx { font: 600 14px/1 var(--disp); padding: 5px 9px; border-radius: 6px; background: var(--mint-soft); color: var(--mint); }
+.desc { color: var(--dim); margin: 6px 0 16px; }
+.ctl { display: flex; gap: 8px; align-items: center; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.inv-btn { background: none; border: 0; padding: 7px 13px; border-radius: 7px; color: var(--dim); cursor: pointer; transition: .2s; }
+.inv-btn[aria-pressed="true"] { background: rgba(241,239,232,.12); color: var(--ink); }
+.btn { border: 1px solid var(--line); background: rgba(241,239,232,.05); border-radius: 10px; padding: 10px 18px; font-weight: 600; cursor: pointer; transition: transform .15s, box-shadow .2s, background .2s; }
+.btn:hover { transform: translateY(-2px); background: rgba(241,239,232,.1); }
+.btn.go { background: var(--mint); color: #03170e; border-color: transparent; box-shadow: 0 0 34px rgba(61,255,168,.5); }
+
+.picker { align-self: start; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: rgba(11,13,14,.6); backdrop-filter: blur(10px); }
+.picker h2 { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--dim); }
+.picker h2:not(:first-child) { margin-top: 14px; }
+.roots { display: grid; grid-template-columns: repeat(17, 1fr); gap: 4px; }
+.root-btn { height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; font: 600 13.5px/1 var(--disp); transition: .15s; }
+.types { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.type-btn { border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: .15s; }
+.type-btn .t-sym { font: 600 15px/1 var(--disp); }
+.type-btn .t-ko { font-size: 10.5px; color: var(--dim); white-space: nowrap; }
+.root-btn:hover, .type-btn:hover { border-color: var(--mint); transform: translateY(-1px); }
+.root-btn[aria-pressed="true"], .type-btn[aria-pressed="true"] { background: var(--mint); border-color: var(--mint); color: #03170e; box-shadow: 0 0 22px rgba(61,255,168,.5); }
+.type-btn[aria-pressed="true"] .t-ko { color: rgba(3,23,14,.7); }
+.tray { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tray h2 { margin: 0 6px 0 0 !important; }
+.chips { display: flex; gap: 5px; flex: 1; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: none; border-radius: 8px; padding: 7px 11px; cursor: pointer; font: 600 15px/1 var(--disp); display: flex; gap: 6px; align-items: baseline; transition: .2s; }
+.chip-n { font: 500 10.5px/1 Pretendard; color: var(--dim); }
+.chip[aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cnt { color: var(--dim); font-size: 12.5px; min-width: 38px; text-align: center; }
+.tray .btn { padding: 7px 12px; }
+
+/* 3D 건반 */
+.stage { position: absolute; left: 0; right: 0; bottom: 0; height: 56vh; perspective: 1250px; perspective-origin: 50% -18%; pointer-events: none; }
+.rig { position: absolute; left: 4%; right: 4%; bottom: 3vh; height: 330px; transform-origin: 50% 100%; transform: rotateX(57deg); transform-style: preserve-3d; pointer-events: auto; }
+.rig .h-piano { height: 100%; transform-style: preserve-3d; border-top: 10px solid #050606; box-shadow: 0 60px 90px rgba(61,255,168,.14); }
+.floor { position: absolute; left: -10%; right: -10%; top: 100%; height: 220px; background: linear-gradient(rgba(61,255,168,.16), transparent 75%); filter: blur(14px); }
+.key { transform-origin: 50% 0; transition: transform .09s ease-out, background .25s, box-shadow .25s; }
+.key.white { background: linear-gradient(#bdb9ae, #f4f1e9 22%, #fbf9f3); box-shadow: inset -1px 0 0 #77736a, inset 0 -12px 0 #cfcbc0; border-radius: 0 0 5px 5px; }
+.key.black { background: linear-gradient(#111314, #2c3032 80%, #3a3f41); box-shadow: inset 0 -12px 0 #17191a, 0 10px 14px rgba(0,0,0,.6); border-radius: 0 0 4px 4px; transform: translateZ(12px); }
+.key .key-lbl { font-size: 12px; color: #97938a; bottom: 22px; }
+.key.black .key-lbl { opacity: 0; bottom: 20px; font-size: 11px; }
+.key.on.white { background: linear-gradient(#35c98a, #7dffc6 30%, #d9ffee); box-shadow: inset -1px 0 0 #18895b, inset 0 -12px 0 #46dc9c, 0 0 40px rgba(61,255,168,.9); z-index: 1; }
+.key.on.black { background: linear-gradient(#0f6a45, #3dffa8); box-shadow: inset 0 -12px 0 #1ea36c, 0 0 30px rgba(61,255,168,.9); }
+.key.on .key-lbl { opacity: 1; color: #03170e; }
+.key.on .key-lbl b { font: 800 17px/1 var(--disp); }
+.key.down.white { transform: rotateX(-5deg); filter: brightness(1.25); }
+.key.down.black { transform: translateZ(12px) rotateX(-6deg); filter: brightness(1.4); }
+
+/* 빛기둥: 건반 끝에서 솟는다 */
+.beams { position: absolute; left: 0; right: 0; bottom: 100%; height: 36vh; transform-origin: 50% 100%; transform: rotateX(-57deg); pointer-events: none; }
+.beam { position: absolute; bottom: 0; height: 100%; --hgt: calc(30% + var(--n) * 9%); }
+.ray { position: absolute; left: 6%; right: 6%; bottom: 0; height: var(--hgt); transform-origin: 50% 100%; background: linear-gradient(to top, rgba(61,255,168,.95), rgba(61,255,168,.35) 45%, rgba(61,255,168,0)); filter: blur(3px); animation: grow .8s cubic-bezier(.2,.9,.2,1) both, flick 3.4s ease-in-out infinite; animation-delay: calc(var(--n) * 90ms), calc(var(--n) * -.7s); }
+.ray::after { content: ''; position: absolute; left: 42%; right: 42%; top: 0; bottom: 0; background: linear-gradient(to top, #fff, rgba(255,255,255,0) 80%); }
+@keyframes grow { from { transform: scaleY(0); opacity: 0; } }
+@keyframes flick { 50% { opacity: .72; } }
+.beam.hit .ray { animation: grow .8s both, blast .6s ease-out; }
+@keyframes blast { 0% { filter: blur(3px) brightness(3); transform: scaleX(2.6); } }
+.tag { position: absolute; left: 50%; bottom: var(--hgt); transform: translateX(-50%); text-align: center; white-space: nowrap; padding-bottom: 8px; animation: tagIn .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(var(--n) * 90ms + .45s); }
+@keyframes tagIn { from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(.6); } }
+.tag b { display: block; font: 800 38px/1 var(--disp); letter-spacing: -.03em; text-shadow: 0 0 26px rgba(61,255,168,.8); }
+.tag i { display: block; font-style: normal; font-size: 19px; font-weight: 700; color: var(--mint); margin-top: 2px; }
+.tag small { display: block; font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><div class="cone l"></div><div class="cone r"></div><div class="dust" id="dust"></div></div>
+
+<header class="top">
+  <div class="brand">Harmonia</div>
+  <nav><a href="#" aria-current="page">코드 학습</a><a href="#">코드 진행</a><a href="#">연습</a></nav>
+  <button type="button">설정</button>
+</header>
+
+<div class="hud">
+  <section>
+    <div class="name" data-h="name"></div>
+    <div class="meta"><span class="tn" data-h="typename"></span><span class="fxs" data-h="formula"></span></div>
+    <p class="desc" data-h="desc"></p>
+    <div class="ctl">
+      <button class="btn go" type="button" data-h="play">소리 듣기</button>
+      <div class="seg" data-h="inv"></div>
+      <button class="btn" type="button" data-h="add">코드 진행에 담기</button>
+    </div>
+  </section>
+  <aside class="picker">
+    <h2>루트</h2>
+    <div class="roots" data-h="roots"></div>
+    <h2>코드 유형</h2>
+    <div class="types" data-h="types"></div>
+    <div class="tray">
+      <h2>코드 진행</h2>
+      <div class="chips" data-h="tray"></div>
+      <button class="btn" type="button" data-h="prev">이전</button>
+      <span class="cnt" data-h="count"></span>
+      <button class="btn" type="button" data-h="next">다음</button>
+    </div>
+  </aside>
+</div>
+
+<div class="stage">
+  <div class="rig">
+    <div class="beams" id="beams" aria-hidden="true"></div>
+    <div data-h="piano"></div>
+    <div class="floor" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+const H = window.Harmonia, beams = document.getElementById('beams'), dust = document.getElementById('dust');
+for (let i = 0; i < 34; i++) {
+  const d = document.createElement('i');
+  d.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (45 + Math.random() * 50) + '%;--s:' + (1 + Math.random() * 2.5) + 'px;--t:' +
+    (7 + Math.random() * 9) + 's;--dl:' + (-Math.random() * 14) + 's;--dx:' + (Math.random() * 80 - 40) + 'px';
+  dust.appendChild(d);
+}
+H.on('change', c => {
+  beams.innerHTML = '';
+  c.sounding.forEach((n, i) => {
+    const p = H.keyPos(n.midi), b = document.createElement('div');
+    b.className = 'beam'; b.dataset.midi = n.midi;
+    b.style.cssText = 'left:' + p.left + '%;width:' + p.width + '%;--n:' + i;
+    b.innerHTML = '<div class="ray"></div><div class="tag"><b>' + n.en + '</b><i>' + n.ko + '</i><small>' + n.ivKo + '</small></div>';
+    beams.appendChild(b);
+  });
+});
+H.on('note', e => {
+  const b = beams.querySelector('[data-midi="' + e.midi + '"]');
+  if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+});
+H.on('play', () => { document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 220); });
+H.init();
+</script>
+</body>
+</html>
