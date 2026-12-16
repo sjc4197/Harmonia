@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonia 시안 — 즉흥연주</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Sora:wght@600&display=swap" rel="stylesheet">
+<!-- 실제 앱의 스타일을 그대로 쓴다 -->
+<link rel="stylesheet" href="../src/index.css">
+<style>
+:root {
+  --color-stage: #0b0d0e; --color-ink: #e4e8e3; --color-dim: #8d969c; --color-line: #3a4047;
+  --color-mint: #4ff5ad; --color-amber: #ffb454; --color-wrong: #ff6b6b;
+  --font-sans: 'IBM Plex Sans KR', sans-serif; --font-disp: 'Chakra Petch', 'IBM Plex Sans KR', sans-serif;
+  --next: #7cc8ff; --avoid: #ff9b5e; --blue: #b48cff;
+}
+html { background: var(--color-stage); }
+body { margin: 0; color: var(--color-ink); font: 14px/1.5 var(--font-sans); }
+@layer base { button, input, select { font: inherit; color: inherit; background: none; border: 0; } button { cursor: pointer; } }
+.pick-draft { position: fixed; z-index: 50; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(13,15,16,.92); border: 1px solid #3a4047; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.pick-draft button { padding: 8px 14px; border-radius: 7px; color: #8d969c; font-weight: 600; }
+.pick-draft button[aria-pressed="true"] { background: var(--color-mint); color: #03170e; }
+
+/* 왼쪽 설정 패널 */
+.setup { gap: 9px; }
+.setup h2 .seg { margin: -6px 0; padding: 2px; }
+.setup h2 .seg button { padding: 4px 10px; font: 500 12px/1 var(--font-sans); letter-spacing: 0; }
+.setup label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--color-dim); }
+.setup .two { display: grid; grid-template-columns: .8fr 2fr; gap: 6px; }
+.setup .select { height: 34px; width: 100%; }
+.setup .row { display: flex; gap: 6px; align-items: center; }
+.setup .row .select { flex: 1; }
+.setup .guess { font-size: 12px; color: var(--color-mint); padding: 0 4px; white-space: nowrap; }
+.legend { position: absolute; z-index: 3; top: 14px; left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--color-dim); padding: 8px 12px; border-radius: 8px; background: rgba(13,15,16,.75); border: 1px solid #2a3034; white-space: nowrap; pointer-events: auto; }
+.fb-wrap { margin-top: auto; }
+.fb-wrap .fb { min-height: 96px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw.chord { background: var(--color-mint); box-shadow: 0 0 6px var(--color-mint); }
+.sw.chord2 { background: #b9ecd4; }
+.sw.root { background: var(--color-amber); }
+.sw.tension { background: #f4f1e9; box-shadow: inset 0 -4px 0 #5fd9a2; }
+.sw.avoid { background: #fbeee4; box-shadow: inset 0 -4px 0 var(--avoid); }
+.sw.blue { background: #f1ecfb; box-shadow: inset 0 -4px 0 var(--blue); }
+.sw.outside { background: #7d7a73; }
+.sw.target { background: transparent; border: 2px solid var(--next); }
+
+/* 가운데 공통 */
+.im { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 6px; border: 1px solid #1c4133; background: radial-gradient(130% 150% at 30% 0%, #133024, #0b1813 70%); box-shadow: inset 0 0 50px rgba(0,0,0,.7); }
+.im::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.tg { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.tg.now { color: #03170e; background: var(--color-mint); }
+.tg.next { color: #04131f; background: var(--next); }
+.tg.later { color: #04131f; background: rgba(124,200,255,.6); }
+.lbl { font-size: 11.5px; color: #6fa28d; white-space: nowrap; }
+.pill { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 40px; padding: 4px 6px 3px; border-radius: 5px; border: 1px solid #2a7d5f; background: rgba(79,245,173,.08); }
+.pill b { font: 700 17px/1 var(--font-disp); color: var(--color-ink); white-space: nowrap; }
+.pill i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--color-mint); white-space: nowrap; }
+.pill small { font: 600 10px/1 var(--font-disp); color: #6fa28d; white-space: nowrap; }
+.pill.root b { color: var(--color-amber); }
+.pill.tension { border-style: dashed; background: rgba(79,245,173,.03); }
+.pill.tension i { color: #9fdcc3; }
+.pill.avoid { border-color: rgba(255,155,94,.6); background: rgba(255,155,94,.1); }
+.pill.avoid i, .pill.avoid small { color: var(--avoid); }
+.pill.blue { border-color: rgba(180,140,255,.6); background: rgba(180,140,255,.12); }
+.pill.blue i, .pill.blue small { color: var(--blue); }
+.pill.next { border-color: rgba(124,200,255,.5); background: rgba(124,200,255,.1); }
+.pill.next i { color: var(--next); }
+.pill.keep { border-color: var(--color-mint); box-shadow: 0 0 10px rgba(79,245,173,.3); }
+.pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.none { font-size: 12px; color: #4f5a56; padding: 6px 0; }
+.mv { font-size: 12px; color: #a7cfe9; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.mv b { font: 700 14px/1 var(--font-disp); color: var(--color-ink); }
+.mv em { font-style: normal; color: #6f9cbf; font-size: 11px; }
+.mv.stay b { color: var(--color-mint); }
+
+/* 방금 친 음 */
+.fb { border-radius: 6px; border: 1px solid #2c3a36; background: rgba(0,0,0,.25); padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fb .head { display: flex; align-items: center; gap: 8px; }
+.fb .head b { font: 700 22px/1 var(--font-disp); }
+.fb .role { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.fb .role.chord, .fb .role.root { background: var(--color-mint); color: #03170e; }
+.fb .role.tension { background: rgba(79,245,173,.2); color: #b9f5da; }
+.fb .role.avoid { background: rgba(255,155,94,.25); color: var(--avoid); }
+.fb .role.blue { background: rgba(180,140,255,.25); color: var(--blue); }
+.fb .role.outside { background: #2f353b; color: #c7cdd1; }
+.fb p { margin: 0; font-size: 12.5px; color: #b5c4bf; line-height: 1.45; }
+.fb .hist { display: flex; gap: 4px; margin-top: 2px; }
+.fb .hist span { font: 600 11px/1 var(--font-disp); padding: 3px 6px; border-radius: 4px; background: #1a1f1d; color: var(--color-dim); }
+.fb .hist span.chord, .fb .hist span.root { color: var(--color-mint); }
+.fb .hist span.avoid { color: var(--avoid); }
+.fb .hist span.outside { color: #6b7477; }
+.fb .hist span.blue { color: var(--blue); }
+
+/* 스케일 줄 */
+.ladder { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.rung { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px 6px; border-radius: 6px; border: 1px solid #2a3a35; background: rgba(255,255,255,.02); }
+.rung b { font: 700 20px/1 var(--font-disp); white-space: nowrap; }
+.rung i { font-style: normal; font-size: 13px; font-weight: 600; color: #9fb5ad; white-space: nowrap; }
+.rung small { font: 600 10.5px/1 var(--font-disp); color: #6b7a75; }
+.rung .role { font: 600 10.5px/1.2 var(--font-sans); padding: 2px 6px; border-radius: 99px; margin-top: 3px; white-space: nowrap; }
+.rung.chord { border-color: var(--color-mint); background: rgba(79,245,173,.14); box-shadow: 0 0 14px rgba(79,245,173,.25); }
+.rung.chord i { color: var(--color-mint); }
+.rung.chord .role { background: var(--color-mint); color: #03170e; }
+.rung.root b { color: var(--color-amber); }
+.rung.tension .role { background: rgba(79,245,173,.14); color: #9fdcc3; }
+.rung.avoid { border-color: rgba(255,155,94,.5); background: rgba(255,155,94,.07); }
+.rung.avoid .role { background: rgba(255,155,94,.2); color: var(--avoid); }
+.rung.blue { border-color: rgba(180,140,255,.5); background: rgba(180,140,255,.08); }
+.rung.blue .role { background: rgba(180,140,255,.22); color: var(--blue); }
+.rung .tgt { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font: 600 10px/1 var(--font-sans); padding: 2px 5px; border-radius: 99px; background: var(--next); color: #04131f; white-space: nowrap; }
+
+/* A. 역할 지도 (지금 · 다음 · 다다음) */
+.im-a { display: grid; grid-template-columns: minmax(0, 1.3fr) 26px minmax(0, 1.1fr) 26px minmax(0, .62fr); }
+.im-a .col { padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.im-a .col.next { background: linear-gradient(90deg, transparent, rgba(124,200,255,.05)); }
+.im-a .col.later { opacity: .75; background: rgba(0,0,0,.14); }
+.im-a .ttl { display: flex; align-items: center; gap: 8px; min-height: 46px; }
+.im-a .ttl .lcd-name { font-size: 46px; }
+.im-a .col.next .lcd-name, .im-a .col.later .lcd-name { color: var(--next); text-shadow: 0 0 18px rgba(124,200,255,.4); }
+.im-a .col.later .lcd-name { font-size: 34px; }
+.im-a .grp { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 6px; align-items: center; }
+.im-a .arrow { display: grid; place-items: center; color: #3d5f54; font: 700 20px/1 var(--font-disp); }
+.im-a .bottom { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px; padding: 10px 12px; border-top: 1px solid rgba(79,245,173,.16); background: rgba(0,0,0,.18); }
+
+/* B. 스케일 사다리 */
+.im-b { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.im-b .hdr { grid-column: 1; padding: 12px 16px 4px; display: flex; align-items: center; gap: 12px; }
+.im-b .hdr .lcd-name { font-size: 54px; }
+.im-b .flow { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--font-disp); color: var(--next); }
+.im-b .flow .arr { color: #3d5f54; font-size: 18px; }
+.im-b .flow .later { font-size: 17px; opacity: .7; }
+.im-b .mid { grid-column: 1; padding: 8px 16px 10px; display: flex; flex-direction: column; gap: 12px; }
+.im-b .rung { padding: 9px 2px 8px; }
+.im-b .rung b { font-size: 24px; }
+.im-b .guide { display: flex; gap: 18px; flex-wrap: wrap; }
+.im-b .side { grid-column: 2; grid-row: 1 / span 2; padding: 12px; border-left: 1px solid rgba(79,245,173,.16); background: rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 8px; }
+.im-b .side .fb { flex: 1; }
+
+/* C. 음 시계 */
+.im-c { display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.im-c .clock { position: relative; padding: 8px; display: grid; place-items: center; border-right: 1px solid rgba(79,245,173,.16); }
+.im-c svg { width: 100%; height: 100%; max-height: 236px; overflow: visible; }
+.im-c .node circle { stroke-width: 1.5; }
+.im-c .node text { font: 700 11px var(--font-disp); text-anchor: middle; dominant-baseline: central; }
+.im-c .node .ko { font: 600 8.5px var(--font-sans); }
+.im-c .info { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.im-c .info .now { display: flex; align-items: center; gap: 10px; }
+.im-c .info .now .lcd-name { font-size: 48px; }
+.im-c .grp-c { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px; align-items: center; }
+.im-c .info .flow { font: 700 20px/1 var(--font-disp); color: var(--next); display: flex; gap: 8px; align-items: center; }
+
+/* 건반 역할 색 (시안) */
+.key.white.r-chord { background: linear-gradient(#9fcfb8, #d2f3e3 22%, #def8eb); box-shadow: inset -1px 0 0 #5b8f78, inset 0 -12px 0 #46dc9c; }
+.key.black.r-chord { background: linear-gradient(#123a2b, #2a7d5f 80%, #339a74); box-shadow: inset 0 -12px 0 #1ea36c, 0 10px 14px rgba(0,0,0,.6); }
+.key.white.r-sound { background: linear-gradient(#2fc487, #7dffc6 30%, #d9ffee); box-shadow: inset -1px 0 0 #18895b, inset 0 -12px 0 #46dc9c, 0 0 34px rgba(79,245,173,.85); z-index: 1; }
+.key.black.r-sound { background: linear-gradient(#0f6a45, var(--color-mint)); box-shadow: inset 0 -12px 0 #1ea36c, 0 0 26px rgba(79,245,173,.9); }
+.key.white.r-tension { box-shadow: inset -1px 0 0 #77736a, inset 0 -12px 0 #5fd9a2; }
+.key.black.r-tension { box-shadow: inset 0 -12px 0 #2f8f68, 0 10px 14px rgba(0,0,0,.6); }
+.key.white.r-avoid { box-shadow: inset -1px 0 0 #77736a, inset 0 -12px 0 var(--avoid); background: linear-gradient(#d6c4b6, #fbeee4 22%, #fff6ef); }
+.key.black.r-avoid { box-shadow: inset 0 -12px 0 #c46a3a, 0 10px 14px rgba(0,0,0,.6); }
+.key.white.r-blue { box-shadow: inset -1px 0 0 #77736a, inset 0 -12px 0 var(--blue); background: linear-gradient(#cfc6df, #f1ecfb 22%, #f8f5ff); }
+.key.black.r-blue { box-shadow: inset 0 -12px 0 #7a5cc4, 0 10px 14px rgba(0,0,0,.6); }
+.key.white.r-outside { background: linear-gradient(#57554f, #7d7a73 22%, #85827b); box-shadow: inset -1px 0 0 #3f3d39, inset 0 -12px 0 #6b6862; }
+.key.black.r-outside { background: linear-gradient(#060707, #0e1011 80%, #141618); }
+.key.r-target::after { content: ''; position: absolute; inset: 3px; border: 2px solid var(--next); border-radius: 0 0 4px 4px; box-shadow: 0 0 12px rgba(124,200,255,.8); pointer-events: none; }
+.key.r-chord .key-lbl { color: #10231b; opacity: 1; }
+.key.white.r-tension .key-lbl { color: #2a6a4f; }
+.key.white.r-avoid .key-lbl { color: #b2561f; }
+.key.white.r-blue .key-lbl { color: #6a4bb8; }
+.key.black.r-tension .key-lbl, .key.black.r-avoid .key-lbl, .key.black.r-blue .key-lbl { color: #eaf7f1; opacity: 1; }
+.key.black.r-chord .key-lbl { color: #03170e; }
+.key.r-chord .key-lbl b { font: 700 16px/1 var(--font-disp); }
+.key.r-outside .key-lbl { opacity: .35; }
+.key.r-root .key-lbl::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--color-amber); box-shadow: 0 0 0 2px #03170e, 0 0 10px var(--color-amber); margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="lights" aria-hidden="true"><div class="cone l"></div><div class="cone r"></div></div>
+  <header class="top">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="7" width="7" height="50" rx="3.5" fill="#f1eee6"/><rect x="49" y="7" width="7" height="50" rx="3.5" fill="#f1eee6"/><path d="M15 32 Q32 12 49 32" fill="none" stroke="#4ff5ad" stroke-width="2.8" stroke-linecap="round"/><path d="M15 32 Q32 52 49 32" fill="none" stroke="#4ff5ad" stroke-width="2" opacity=".45"/></svg>
+      Harmonia
+    </a>
+    <nav><a href="#">코드 학습</a><a href="#">코드 진행</a><a href="#">노래</a><a href="#" aria-current="page">즉흥연주</a><a href="#">연습</a></nav>
+    <form class="quick"><input placeholder="코드 바로 열기: F#m7, C/E" aria-label="코드 바로 열기"></form>
+    <div><button class="gear" type="button">설정</button></div>
+  </header>
+
+  <main class="main merged">
+    <section class="panel setup">
+      <h2>연습 설정 <span class="seg side" role="group"><button type="button" aria-pressed="true">자유 연습</button><button type="button" aria-pressed="false">노래 기반</button></span></h2>
+      <div class="two">
+        <label>Key <span class="row"><select class="select" id="key"></select></span></label>
+        <label>Scale <span class="row"><select class="select" id="scale"></select><button type="button" class="guess">진행에서 추정</button></span></label>
+      </div>
+      <label>코드 진행 <select class="select"><option>직접 입력</option><option>저장한 진행: 코드 진행 1</option><option>노래: クリスマスソング</option></select></label>
+      <form class="entry"><input value="Cmaj7 Am7 Dm7 G7" aria-label="코드 진행"><button class="btn" type="button">적용</button></form>
+      <div id="feedback" class="fb-wrap"></div>
+    </section>
+
+    <section class="panel">
+      <div id="display"></div>
+      <div class="ctl">
+        <button class="btn" type="button" data-step="-1">이전 코드</button>
+        <button class="btn" type="button" data-step="1">다음 코드</button>
+        <button class="btn go push" type="button">소리 듣기</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="dock">
+    <section class="tray">
+      <h2>코드 진행</h2>
+      <ul class="chips" id="tray"></ul>
+    </section>
+    <section class="transport">
+      <button class="btn go playbtn" type="button">재생</button>
+      <button class="btn" type="button">처음으로</button>
+      <span class="sep"></span>
+      <span class="pos">마디 <b id="bar">3</b> / 4</span>
+      <span class="field">빠르기 <span class="stepper"><button type="button">−</button><b style="min-width:38px">90</b><button type="button">+</button></span></span>
+      <span class="sep"></span>
+      <button class="tog" type="button" aria-pressed="true">반복</button>
+      <button class="tog" type="button" aria-pressed="false">메트로놈</button>
+      <button class="tog" type="button" aria-pressed="true">코드 소리</button>
+      <label class="field">반주 <select class="select"><option>블록 코드</option></select></label>
+    </section>
+  </div>
+
+  <div class="stage">
+    <div class="legend">
+      <span><i class="sw chord"></i>지금 코드</span><span><i class="sw chord2"></i>코드톤(다른 옥타브)</span><span><i class="sw root"></i>근음</span><span><i class="sw tension"></i>스케일 음</span>
+      <span><i class="sw avoid"></i>피할 음</span><span><i class="sw blue"></i>블루 노트</span><span><i class="sw outside"></i>스케일 밖</span><span><i class="sw target"></i>다음 코드 목표음</span>
+    </div>
+    <div class="rig">
+      <div class="beams" id="beams" aria-hidden="true"></div>
+      <div class="piano" id="piano" style="--whites:21"></div>
+      <div class="floor" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<div class="pick-draft" role="group" aria-label="시안 고르기">
+  <button type="button" data-v="a">A. 역할 지도</button>
+  <button type="button" data-v="b">B. 스케일 사다리</button>
+  <button type="button" data-v="c">C. 음 시계</button>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// 시안 계산 (본 구현에서는 src/theory 에 테스트와 함께 새로 만든다)
+const H = window.Harmonia;
+const LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], LPC = [0, 2, 4, 5, 7, 9, 11], KO = ['도', '레', '미', '파', '솔', '라', '시'];
+const SCALES = {
+  major: { ko: '메이저', iv: [[1, 0, '1'], [2, 2, '2'], [3, 4, '3'], [4, 5, '4'], [5, 7, '5'], [6, 9, '6'], [7, 11, '7']] },
+  natural: { ko: '내추럴 마이너', iv: [[1, 0, '1'], [2, 2, '2'], [3, 3, '♭3'], [4, 5, '4'], [5, 7, '5'], [6, 8, '♭6'], [7, 10, '♭7']] },
+  harmonic: { ko: '하모닉 마이너', iv: [[1, 0, '1'], [2, 2, '2'], [3, 3, '♭3'], [4, 5, '4'], [5, 7, '5'], [6, 8, '♭6'], [7, 11, '7']] },
+  melodic: { ko: '멜로딕 마이너', iv: [[1, 0, '1'], [2, 2, '2'], [3, 3, '♭3'], [4, 5, '4'], [5, 7, '5'], [6, 9, '6'], [7, 11, '7']] },
+  majpenta: { ko: '메이저 펜타토닉', iv: [[1, 0, '1'], [2, 2, '2'], [3, 4, '3'], [5, 7, '5'], [6, 9, '6']] },
+  minpenta: { ko: '마이너 펜타토닉', iv: [[1, 0, '1'], [3, 3, '♭3'], [4, 5, '4'], [5, 7, '5'], [7, 10, '♭7']] },
+  blues: { ko: '블루스', iv: [[1, 0, '1'], [3, 3, '♭3'], [4, 5, '4'], [5, 6, '♭5'], [5, 7, '5'], [7, 10, '♭7']] },
+};
+const acc = (n) => (n > 0 ? '♯'.repeat(n) : '♭'.repeat(-n));
+function spell(root, deg, semi) {
+  const li = LET.indexOf(root[0]), ra = root[1] === '#' ? 1 : root[1] === 'b' ? -1 : 0, rpc = (LPC[li] + ra + 12) % 12;
+  const l = (li + deg - 1) % 7, a = ((((rpc + semi) % 12) - LPC[l] + 18) % 12) - 6;
+  return { en: LET[l] + acc(a), ko: KO[l] + acc(a), pc: (rpc + semi) % 12 };
+}
+let key = 'C', scaleId = 'major';
+const scaleTones = () => SCALES[scaleId].iv.map(([d, s, lab]) => ({ ...spell(key, d, s), deg: lab }));
+const PROG = [['C', 'maj7'], ['A', 'm7'], ['D', 'm7'], ['G', '7']];
+let index = 2, variant = (location.hash.match(/v=([abc])/) || [])[1] || 'a';
+const chordAt = (i) => { const p = PROG[((i % PROG.length) + PROG.length) % PROG.length]; return H.chord(p[0], p[1], 0); };
+const TENSION = { 1: '♭9', 2: '9', 3: '♯9', 4: '3', 5: '11', 6: '♯11', 7: '5', 8: '♭13', 9: '13', 10: '♭7', 11: '7' };
+
+/* 음 하나의 역할: 지금 코드와 스케일 기준 */
+function role(pc, chord, scale) {
+  const ct = chord.notes.find((n) => n.pc === pc);
+  if (ct) return { kind: ct.isRoot ? 'root' : 'chord', label: ct.deg, tone: ct };
+  const st = scale.find((t) => t.pc === pc);
+  const rel = (pc - chord.notes[0].pc + 12) % 12;
+  if (st) {
+    if (scaleId === 'blues' && st.deg === '♭5') return { kind: 'blue', label: '블루', tone: st };
+    if (chord.notes.some((n) => (n.pc + 1) % 12 === pc)) return { kind: 'avoid', label: '피할 음', tone: st, tens: TENSION[rel] };
+    return { kind: 'tension', label: TENSION[rel], tone: st };
+  }
+  return { kind: 'outside', label: '밖', tone: null };
+}
+/* 지금 코드의 음들을 다음 코드의 음들에 짝지어 이동이 가장 적은 짝 */
+function pairUp(cur, next) {
+  const from = cur.sounding, to = next.notes, k = Math.min(from.length, to.length);
+  const nearest = (m, pc) => { const up = m + (((pc - m) % 12) + 12) % 12; return up - m <= 6 ? up : up - 12; };
+  let best = null;
+  const go = (used, pick) => {
+    if (pick.length === k) {
+      const pairs = pick.map((t, i) => ({ from: from[i], to: to[t], step: nearest(from[i].midi, to[t].pc) - from[i].midi }));
+      const cost = pairs.reduce((s, p) => s + Math.abs(p.step), 0);
+      if (!best || cost < best.cost) best = { cost, pairs };
+      return;
+    }
+    for (let t = 0; t < to.length; t++) if (!used.has(t)) { used.add(t); go(used, [...pick, t]); used.delete(t); }
+  };
+  go(new Set(), []);
+  return best.pairs;
+}
+const stepTxt = (s) => (s === 0 ? '유지' : (Math.abs(s) === 1 ? '반음 ' : Math.abs(s) === 2 ? '온음 ' : '반음 ' + Math.abs(s) + '개 ') + (s > 0 ? '위' : '아래'));
+const nameHtml = (c) => '<div class="lcd-name" aria-label="' + c.name + '"><span>' + c.root[0] + '</span>' + (c.root[1] ? '<span class="nm-a acc">' + (c.root[1] === '#' ? '♯' : '♭') + '</span>' : '') + (c.type.sym ? '<span class="nm-s">' + H.acc(c.type.sym) + '</span>' : '') + '</div>';
+const pill = (t, cls, small) => '<span class="pill ' + cls + '"><b>' + H.acc(t.en) + '</b><i>' + H.acc(t.ko) + '</i>' + (small ? '<small>' + H.acc(small) + '</small>' : '') + '</span>';
+
+let last = [];   // 방금 친 음 기록
+function feedbackHtml(cur, next, scale) {
+  if (!last.length) return '<div class="fb"><div class="head"><span class="lbl">방금 친 음</span></div><p>건반을 눌러 보세요. 지금 코드 위에서 그 음이 어떤 역할인지 알려 줍니다.</p></div>';
+  const m = last[0], pc = m % 12, r = role(pc, cur, scale);
+  const name = r.tone ? r.tone : (() => { const k = [0, 2, 4, 5, 7, 9, 11].indexOf(pc); return k >= 0 ? { en: LET[k], ko: KO[k] } : { en: LET[[0, 2, 4, 5, 7, 9, 11].indexOf(pc - 1)] + '♯', ko: KO[[0, 2, 4, 5, 7, 9, 11].indexOf(pc - 1)] + '♯' }; })();
+  const near = (dir) => cur.notes.map((n) => ({ n, d: ((n.pc - pc) * dir + 12) % 12 })).filter((x) => x.d > 0).sort((a, b) => a.d - b.d)[0];
+  const up = near(1), down = near(-1);
+  const nextRole = next.notes.find((n) => n.pc === pc);
+  const T = {
+    root: '<b>' + cur.name + '</b>의 근음. 가장 안정적인 음으로, 멜로디를 마무리하기 좋습니다.',
+    chord: '<b>' + cur.name + '</b>의 ' + H.acc(r.label) + '음. 코드와 어울리는 안정된 음입니다.',
+    tension: H.acc(r.label) + ' 텐션. 스케일 안의 음으로 색을 더합니다. ' + H.acc(down.n.en) + '(' + H.acc(down.n.deg) + ')나 ' + H.acc(up.n.en) + '(' + H.acc(up.n.deg) + ')로 이어 가면 안정됩니다.',
+    avoid: '코드톤 ' + H.acc(down.n.en) + '와 반음으로 부딪혀 길게 끌면 어색합니다. 짧게 지나가거나 ' + H.acc(down.n.en) + '로 내려가세요.',
+    blue: '블루 노트. 블루스 느낌을 내는 경과음입니다. 반음 옆 음으로 이어 가세요.',
+    outside: '스케일 밖의 음. 반음 ' + (up.d === 1 ? '위 ' + H.acc(up.n.en) : down.d === 1 ? '아래 ' + H.acc(down.n.en) : '옆 코드톤') + '(으)로 바로 가면 꾸밈음이 됩니다.',
+  };
+  return '<div class="fb"><div class="head"><span class="lbl">방금 친 음</span><b>' + H.acc(name.en) + '</b><span class="role ' + r.kind + '">' +
+    ({ root: '근음', chord: '코드톤 ' + H.acc(r.label), tension: '텐션 ' + H.acc(r.label), avoid: '피할 음', blue: '블루 노트', outside: '스케일 밖' })[r.kind] + '</span></div>' +
+    '<p>' + T[r.kind] + (nextRole ? ' 다음 코드 <b>' + next.name + '</b>에서는 ' + H.acc(nextRole.deg) + '음이 됩니다.' : '') + '</p>' +
+    '<div class="hist">' + last.slice(0, 8).map((x) => { const rr = role(x % 12, cur, scale); const nm = rr.tone ? rr.tone.en : '·'; return '<span class="' + rr.kind + '">' + H.acc(nm) + '</span>'; }).join('') + '</div></div>';
+}
+function ladderHtml(cur, next, scale) {
+  const tg = new Set(next.notes.filter((n) => ['3', '♭3', '7', '♭7'].includes(n.deg)).map((n) => n.pc));
+  return '<div class="ladder" style="--n:' + scale.length + '">' + scale.map((t) => {
+    const r = role(t.pc, cur, scale); const nt = next.notes.find((n) => n.pc === t.pc);
+    return '<div class="rung ' + r.kind + (r.kind === 'root' ? ' chord' : '') + '">' + (tg.has(t.pc) ? '<span class="tgt">다음 ' + H.acc(nt.deg) + '</span>' : '') + '<b>' + H.acc(t.en) + '</b><i>' + H.acc(t.ko) + '</i><small>' + H.acc(t.deg) + '</small><span class="role">' +
+      ({ root: '근음', chord: '코드 ' + H.acc(r.label), tension: H.acc(r.label), avoid: '피할 음', blue: '블루', outside: '' })[r.kind] + '</span></div>';
+  }).join('') + '</div>';
+}
+
+function render() {
+  const scale = scaleTones(), cur = chordAt(index), next = chordAt(index + 1), later = chordAt(index + 2);
+  const pairs = pairUp(cur, next), common = cur.notes.filter((n) => next.notes.some((m) => m.pc === n.pc));
+  const roles = scale.map((t) => ({ t, r: role(t.pc, cur, scale) }));
+  const tensions = roles.filter((x) => x.r.kind === 'tension'), avoids = roles.filter((x) => x.r.kind === 'avoid' || x.r.kind === 'blue');
+  const guide = next.notes.filter((n) => ['3', '♭3', '7', '♭7'].includes(n.deg));
+  const d = document.getElementById('display');
+  if (variant === 'a') {
+    d.className = 'im im-a';
+    d.innerHTML =
+      '<div class="col now"><div class="ttl">' + nameHtml(cur) + '<span class="tg now">지금</span></div>' +
+        '<div class="grp"><span class="lbl">코드톤</span><div class="pills">' + cur.notes.map((n) => pill(n, n.isRoot ? 'root' : '', n.deg)).join('') + '</div></div>' +
+        '<div class="grp"><span class="lbl">텐션</span><div class="pills">' + (tensions.length ? tensions.map((x) => pill(x.t, 'tension', x.r.label)).join('') : '<span class="none">없음</span>') + '</div></div>' +
+        '<div class="grp"><span class="lbl">조심할 음</span><div class="pills">' + (avoids.length ? avoids.map((x) => pill(x.t, x.r.kind, x.r.kind === 'blue' ? '블루' : '피함')).join('') : '<span class="none">없음</span>') + '</div></div></div>' +
+      '<div class="arrow">→</div>' +
+      '<div class="col next"><div class="ttl">' + nameHtml(next) + '<span class="tg next">다음</span></div>' +
+        '<div class="grp"><span class="lbl">공통음</span><div class="pills">' + (common.length ? common.map((n) => pill(n, 'keep', '유지')).join('') : '<span class="none">없음</span>') + '</div></div>' +
+        '<div class="grp"><span class="lbl">목표음</span><div class="pills">' + guide.map((n) => pill(n, 'next', n.deg)).join('') + '</div></div>' +
+        '<div class="grp"><span class="lbl">이어 가기</span><div style="display:flex;flex-direction:column;gap:2px">' + pairs.filter((p) => p.step !== 0).slice(0, 3).map((p) => '<span class="mv"><b>' + H.acc(p.from.en) + '</b>→<b>' + H.acc(p.to.en) + '</b><em>' + stepTxt(p.step) + ' · ' + H.acc(p.to.deg) + '음</em></span>').join('') + '</div></div></div>' +
+      '<div class="arrow">→</div>' +
+      '<div class="col later"><div class="ttl">' + nameHtml(later) + '</div><span class="tg later" style="align-self:flex-start">다다음</span><div class="pills">' + later.notes.map((n) => pill(n, 'next')).join('') + '</div></div>' +
+      '';
+  } else if (variant === 'b') {
+    d.className = 'im im-b';
+    d.innerHTML =
+      '<div class="hdr">' + nameHtml(cur) + '<span class="tg now">지금</span><div class="flow"><span class="arr">→</span><span>' + H.acc(next.name) + '</span><span class="tg next">다음</span><span class="arr">→</span><span class="later">' + H.acc(later.name) + '</span><span class="tg later">다다음</span></div></div>' +
+      '<div class="mid"><div><span class="lbl">' + key + ' ' + SCALES[scaleId].ko + ' — 지금 코드 위에서 각 음의 역할</span></div>' + ladderHtml(cur, next, scale) +
+        '<div class="guide"><span class="mv stay"><span class="lbl">공통음</span>' + (common.length ? common.map((n) => '<b>' + H.acc(n.en) + '</b>').join(' ') + '<em>그대로 두면 다음 코드로 자연스럽게</em>' : '<em>없음</em>') + '</span>' +
+        pairs.filter((p) => p.step !== 0).slice(0, 2).map((p) => '<span class="mv"><b>' + H.acc(p.from.en) + '</b>→<b>' + H.acc(p.to.en) + '</b><em>' + stepTxt(p.step) + ' · ' + next.name + '의 ' + H.acc(p.to.deg) + '음</em></span>').join('') + '</div></div>' +
+      '';
+  } else {
+    d.className = 'im im-c';
+    const R = 92, node = (pc) => { const a = (pc * 30 - 90) * Math.PI / 180; return [130 + Math.cos(a) * R, 120 + Math.sin(a) * R]; };
+    const names = (pc) => { const t = scale.find((x) => x.pc === pc) || cur.notes.find((x) => x.pc === pc) || next.notes.find((x) => x.pc === pc); return t || { en: '', ko: '' }; };
+    const arrows = pairs.map((p) => { const [x1, y1] = node(p.from.pc), [x2, y2] = node(p.to.pc); return p.step === 0 ? '' : '<path d="M' + x1 + ' ' + y1 + ' Q130 120 ' + x2 + ' ' + y2 + '" fill="none" stroke="#7cc8ff" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah)" opacity=".85"/>'; }).join('');
+    const tg = new Set(guide.map((n) => n.pc));
+    const nodes = Array.from({ length: 12 }, (_, pc) => {
+      const [x, y] = node(pc), r = role(pc, cur, scale), nm = names(pc);
+      const fill = { root: '#ffb454', chord: '#4ff5ad', tension: 'rgba(79,245,173,.18)', avoid: 'rgba(255,155,94,.25)', blue: 'rgba(180,140,255,.3)', outside: '#15191b' }[r.kind];
+      const stroke = { root: '#ffd08f', chord: '#b9ffe2', tension: '#2a7d5f', avoid: '#ff9b5e', blue: '#b48cff', outside: '#33393d' }[r.kind];
+      const rad = r.kind === 'outside' ? 9 : r.kind === 'chord' || r.kind === 'root' ? 17 : 14;
+      const col = r.kind === 'chord' || r.kind === 'root' ? '#03170e' : r.kind === 'outside' ? '#4a5257' : '#e4e8e3';
+      return '<g class="node">' + (tg.has(pc) ? '<circle cx="' + x + '" cy="' + y + '" r="' + (rad + 5) + '" fill="none" stroke="#7cc8ff" stroke-width="2"/>' : '') +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + rad + '" fill="' + fill + '" stroke="' + stroke + '"/>' +
+        (r.kind === 'outside' ? '' : '<text x="' + x + '" y="' + (y - 4) + '" fill="' + col + '">' + nm.en + '</text><text class="ko" x="' + x + '" y="' + (y + 7) + '" fill="' + col + '">' + nm.ko + '</text>') + '</g>';
+    }).join('');
+    d.innerHTML = '<div class="clock"><svg viewBox="0 0 260 240"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7cc8ff"/></marker></defs><circle cx="130" cy="120" r="' + R + '" fill="none" stroke="#1f3a31" stroke-dasharray="2 4"/>' + arrows + nodes + '</svg></div>' +
+      '<div class="info"><div class="now">' + nameHtml(cur) + '<span class="tg now">지금</span><div class="flow">→ ' + H.acc(next.name) + ' <span class="tg next" style="font-size:11px">다음</span></div></div>' +
+        '<span class="mv stay"><span class="lbl">공통음</span>' + (common.length ? common.map((n) => '<b>' + H.acc(n.en) + '</b>').join(' ') + '<em>유지</em>' : '<em>없음</em>') + '</span>' +
+        '<span class="mv"><span class="lbl">목표음</span>' + guide.map((n) => '<b style="color:var(--next)">' + H.acc(n.en) + '</b><em>' + H.acc(n.deg) + '</em>').join(' ') + '</span>' +
+        '<div class="grp-c"><span class="lbl">텐션</span><div class="pills">' + (tensions.length ? tensions.map((x) => pill(x.t, 'tension', x.r.label)).join('') : '<span class="none">없음</span>') + '</div><span class="lbl">조심할 음</span><div class="pills">' + (avoids.length ? avoids.map((x) => pill(x.t, x.r.kind, x.r.kind === 'blue' ? '블루' : '피함')).join('') : '<span class="none">없음</span>') + '</div></div>' +
+        pairs.filter((p) => p.step !== 0).slice(0, 3).map((p) => '<span class="mv"><b>' + H.acc(p.from.en) + '</b>→<b>' + H.acc(p.to.en) + '</b><em>' + stepTxt(p.step) + ' · ' + next.name + '의 ' + H.acc(p.to.deg) + '음</em></span>').join('') + '</div>';
+  }
+
+  document.getElementById('feedback').innerHTML = feedbackHtml(cur, next, scale);
+  // 건반: 역할별 색, 다음 코드 목표음 테두리, 빛기둥은 지금 코드톤
+  const tg = new Set(guide.map((n) => n.pc));
+  const sounding = new Map(cur.sounding.map((n, i) => [n.midi, i]));
+  document.querySelectorAll('#piano .key').forEach((k) => {
+    const m = +k.dataset.midi, pc = m % 12, r = role(pc, cur, scale), black = !!k.dataset.black;
+    const kind = r.kind === 'root' ? 'r-chord r-root' : 'r-' + r.kind;
+    k.className = 'key ' + (black ? 'black' : 'white') + ' ' + kind + (sounding.has(m) ? ' r-sound' : '') + (tg.has(pc) ? ' r-target' : '');
+    const show = r.kind !== 'outside' || !black;
+    k.querySelector('b').innerHTML = show ? H.acc(r.tone ? r.tone.en : (black ? '' : LET[LPC.indexOf(pc)])) : '';
+    k.querySelector('i').innerHTML = show ? H.acc(r.tone ? r.tone.ko : (black ? '' : KO[LPC.indexOf(pc)])) : '';
+  });
+  document.getElementById('beams').innerHTML = cur.sounding.map((n, i) => {
+    const k = document.querySelector('#piano .key[data-midi="' + n.midi + '"]');
+    return '<div class="beam' + (n.isRoot ? ' root' : '') + '" style="left:' + k.dataset.left + '%;width:' + k.dataset.width + '%;--n:' + i + ';--span:' + (cur.sounding.length - 1) + '"><div class="ray"></div><div class="tag"><b>' + H.acc(n.en) + '</b><i>' + H.acc(n.ko) + '</i></div></div>';
+  }).join('');
+  document.getElementById('tray').innerHTML = PROG.map((p, i) => '<li><button type="button" class="chip" data-i="' + i + '" aria-current="' + (i === index) + '"><span class="chip-n">' + (i + 1) + '</span>' + H.acc(chordAt(i).name) + '</button></li>').join('');
+  document.getElementById('bar').textContent = index + 1;
+  document.querySelectorAll('.pick-draft button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === variant));
+}
+
+(function build() {
+  const piano = document.getElementById('piano');
+  let w = 0, html = '';
+  for (let m = 48; m < 84; m++) {
+    const black = [1, 3, 6, 8, 10].includes(m % 12);
+    const left = black ? ((w - 0.29) / 21) * 100 : (w / 21) * 100, width = black ? (0.58 / 21) * 100 : 100 / 21;
+    html += '<button type="button" tabindex="-1" class="key ' + (black ? 'black' : 'white') + '" style="--i:' + (black ? w - 1 : w) + '" data-midi="' + m + '"' + (black ? ' data-black="1"' : '') + ' data-left="' + left + '" data-width="' + width + '"><span class="key-lbl"><b></b><i></i></span></button>';
+    if (!black) w++;
+  }
+  piano.innerHTML = html;
+  const ROOTS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
+  document.getElementById('key').innerHTML = ROOTS.map((r) => '<option value="' + r + '">' + H.pretty(r) + '</option>').join('');
+  document.getElementById('scale').innerHTML = Object.entries(SCALES).map(([id, s]) => '<option value="' + id + '">' + s.ko + '</option>').join('');
+  document.getElementById('key').onchange = (e) => { key = e.target.value; render(); };
+  document.getElementById('scale').onchange = (e) => { scaleId = e.target.value; render(); };
+  piano.addEventListener('pointerdown', (e) => { const k = e.target.closest('.key'); if (!k) return; last.unshift(+k.dataset.midi); last = last.slice(0, 8); k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 200); render(); });
+})();
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('[data-step]'); if (s) { index = (index + +s.dataset.step + PROG.length) % PROG.length; render(); }
+  const c = e.target.closest('#tray .chip'); if (c) { index = +c.dataset.i; render(); }
+  const v = e.target.closest('.pick-draft button'); if (v) { variant = v.dataset.v; history.replaceState(null, '', '#v=' + variant); render(); }
+});
+// 시안 첫 화면: 건반 몇 개를 눌러 둔 상태 (F, E, C♯)
+last = [61, 64, 65];
+render();
+</script>
+</body>
+</html>
