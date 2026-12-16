@@ -50,6 +50,7 @@ class Player {
   private nextHit = 0
   private listeners = new Set<FrameListener>()
   private raf = 0
+  private loopRange: { start: number; end: number } | null = null
 
   onFrame(fn: FrameListener): () => void {
     this.listeners.add(fn)
@@ -87,6 +88,12 @@ class Player {
   get position(): number { return this.beat }
   get hasVideo(): boolean { return this.video !== null }
 
+  /** 반복 재생할 구간(박). null 이면 반복하지 않는다 */
+  setLoop(range: { start: number; end: number } | null): void {
+    this.loopRange = range && range.end > range.start ? range : null
+  }
+  get loop(): { start: number; end: number } | null { return this.loopRange }
+
   /** 지금 이 순간의 위치. 다음 화면 프레임을 기다리지 않고 계산한다 (타이밍을 찍을 때) */
   currentBeat(): number {
     const src = this.source
@@ -106,6 +113,8 @@ class Player {
     if (this.video) { this.video.play(); return }
     if (!src || (!this.freeRun && src.timeline.totalBeats === 0)) return
     if (!this.freeRun && this.beat >= src.timeline.totalBeats) this.beat = 0
+    const loop = this.loopRange
+    if (loop && !this.freeRun && (this.beat < loop.start || this.beat >= loop.end)) this.beat = loop.start
     this.anchorBeat = this.beat
     this.anchorPerf = performance.now()
     this.playing = true
@@ -182,9 +191,16 @@ class Player {
       this.playing = this.video.playing()
       this.beat = src ? secondsToBeats(t - this.offset, src.bpm) : 0
       if (this.playing !== was) this.resync()
+      if (this.playing && src && this.wrap()) {
+        this.video.seek(this.offset + beatsToSeconds(this.beat, src.bpm))
+        this.videoSeen = -1
+      }
     } else if (this.playing && src) {
       this.beat = this.anchorBeat + secondsToBeats((now - this.anchorPerf) / 1000, src.bpm)
-      if (!this.freeRun && this.beat >= src.timeline.totalBeats) {
+      if (this.wrap()) {
+        this.anchorBeat = this.beat
+        this.anchorPerf = now
+      } else if (!this.freeRun && this.beat >= src.timeline.totalBeats) {
         this.beat = src.timeline.totalBeats
         this.playing = false
       }
@@ -193,10 +209,20 @@ class Player {
     this.listeners.forEach((fn) => fn(this.beat, this.playing))
   }
 
+  /** 반복 구간의 끝에 닿으면 처음으로 돌아간다. 돌아갔으면 true */
+  private wrap(): boolean {
+    const loop = this.loopRange
+    if (!loop || this.freeRun || this.beat < loop.end) return false
+    this.beat = loop.start + Math.min(this.beat - loop.end, 0.05)
+    this.resync()
+    return true
+  }
+
   private schedule(src: PlayerSource): void {
     const rate = this.video ? this.video.rate() || 1 : 1
     const secondsPerBeat = 60 / src.bpm / rate
-    const horizon = this.beat + LOOKAHEAD / secondsPerBeat
+    // 반복 중이면 구간 끝 너머의 소리는 미리 예약하지 않는다
+    const horizon = Math.min(this.beat + LOOKAHEAD / secondsPerBeat, this.loopRange && !this.freeRun ? this.loopRange.end - 1e-6 : Infinity)
     const delay = (beat: number) => Math.max(0, (beat - this.beat) * secondsPerBeat)
 
     while (this.nextHit < src.hits.length && src.hits[this.nextHit].beat <= horizon) {
