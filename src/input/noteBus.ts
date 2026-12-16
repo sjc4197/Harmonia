@@ -2,10 +2,10 @@ import { playNote } from '../audio/engine'
 
 /**
  * 건반 입력이 지나는 통로.
- * 화면 건반(pointer), 앱이 재생하는 코드(app), 나중의 MIDI 키보드(midi)가
- * 모두 여기로 들어오고, 소리와 화면 효과가 여기서 갈라져 나간다.
+ * 화면 건반(pointer)과 앱이 재생하는 코드(app)가 모두 여기로 들어오고,
+ * 소리와 화면 효과가 여기서 갈라져 나간다.
  */
-export type NoteSource = 'pointer' | 'app' | 'midi'
+export type NoteSource = 'pointer' | 'app'
 
 export interface NoteEvent {
   midi: number

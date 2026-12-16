@@ -58,7 +58,7 @@ export const ROOTS: readonly PitchName[] = [
   'C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B',
 ].map((s) => parsePitchName(s)!)
 
-/* ---------- MIDI 번호: 건반 위치·소리·MIDI 입력이 모두 이 번호를 쓴다 ---------- */
+/* ---------- MIDI 번호: 건반 위치와 소리가 모두 이 번호를 쓴다 ---------- */
 
 const BLACK = new Set([1, 3, 6, 8, 10])
 

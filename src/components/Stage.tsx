@@ -54,7 +54,7 @@ export function Stage({ baseOctave, marks, animKey, onPress, onOctave, canShift,
   const beamEls = useRef(new Map<number, HTMLDivElement>())
   const byMidi = useMemo(() => new Map(marks.map((m) => [m.midi, m])), [marks])
 
-  // 어디서 눌렸든(화면·앱 재생·MIDI) 건반이 내려가고 빛기둥이 번쩍인다
+  // 화면에서 눌렸든 앱이 재생했든 건반이 내려가고 빛기둥이 번쩍인다
   useEffect(() => onNote(({ midi }) => {
     const key = keyEls.current.get(midi)
     if (key) {
