@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
-export type Route = 'learn' | 'progression' | 'song' | 'improv' | 'quiz'
+export type Route = 'learn' | 'find' | 'progression' | 'song' | 'improv' | 'quiz'
 
-const ROUTES: Record<string, Route> = { '': 'learn', learn: 'learn', progression: 'progression', song: 'song', improv: 'improv', quiz: 'quiz' }
+const ROUTES: Record<string, Route> = { '': 'learn', learn: 'learn', find: 'find', progression: 'progression', song: 'song', improv: 'improv', quiz: 'quiz' }
 
 function read(): Route {
   return ROUTES[location.hash.replace(/^#\/?/, '')] ?? 'learn'

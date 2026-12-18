@@ -9,6 +9,7 @@ import { Logo } from './Logo'
 
 const NAV: { route: Route; href: string; label: string }[] = [
   { route: 'learn', href: '#/', label: '코드 학습' },
+  { route: 'find', href: '#/find', label: '코드 찾기' },
   { route: 'progression', href: '#/progression', label: '코드 진행' },
   { route: 'song', href: '#/song', label: '노래' },
   { route: 'improv', href: '#/improv', label: '즉흥연주' },
